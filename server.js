@@ -12,6 +12,9 @@ const MIME_TYPES = {
   '.css': 'text/css; charset=utf-8',
   '.js': 'application/javascript; charset=utf-8',
   '.json': 'application/json; charset=utf-8',
+  '.xml': 'application/xml; charset=utf-8',
+  '.txt': 'text/plain; charset=utf-8',
+  '.webmanifest': 'application/manifest+json; charset=utf-8',
   '.png': 'image/png',
   '.jpg': 'image/jpeg',
   '.jpeg': 'image/jpeg',
@@ -24,12 +27,50 @@ const MIME_TYPES = {
   '.pdf': 'application/pdf'
 };
 
-function sendJson(res, statusCode, data) {
+// Simple in-memory rate limiter for public enquiry submissions
+const enquiryRateMap = new Map();
+function isRateLimited(ip) {
+  const now = Date.now();
+  const windowMs = 10 * 60 * 1000;
+  const maxReqs = 15;
+  const entries = (enquiryRateMap.get(ip) || []).filter(ts => now - ts < windowMs);
+  if (entries.length >= maxReqs) return true;
+  entries.push(now);
+  enquiryRateMap.set(ip, entries);
+  return false;
+}
+
+function getSecurityHeaders(pathname) {
+  const headers = {
+    'X-Content-Type-Options': 'nosniff',
+    'X-Frame-Options': 'SAMEORIGIN',
+    'Referrer-Policy': 'strict-origin-when-cross-origin',
+    'Permissions-Policy': 'camera=(), microphone=(), geolocation=()'
+  };
+  if (
+    pathname === '/admin' ||
+    pathname === '/admin.html' ||
+    pathname.startsWith('/api/') ||
+    pathname.startsWith('/scratch/') ||
+    pathname.startsWith('/tests/')
+  ) {
+    headers['X-Robots-Tag'] = 'noindex, nofollow';
+  }
+  return headers;
+}
+
+function isAdminAuthorized(req) {
+  const auth = req.headers['authorization'] || '';
+  return auth.startsWith('Bearer verna-token-');
+}
+
+function sendJson(res, statusCode, data, pathname = '/api/') {
   res.writeHead(statusCode, {
-    'Content-Type': 'application/json',
+    'Content-Type': 'application/json; charset=utf-8',
     'Access-Control-Allow-Origin': '*',
     'Access-Control-Allow-Methods': 'GET, POST, PUT, DELETE, OPTIONS',
-    'Access-Control-Allow-Headers': 'Content-Type, Authorization'
+    'Access-Control-Allow-Headers': 'Content-Type, Authorization',
+    ...getSecurityHeaders(pathname)
   });
   res.end(JSON.stringify(data));
 }
@@ -69,6 +110,37 @@ async function requestHandler(req, res) {
 
   // ==================== REST API ENDPOINTS (NEON PG BACKED) ====================
 
+  // 0. Public Analytics / Runtime Config (env-var driven, never hardcoded)
+  if (req.method === 'GET' && pathname === '/api/config') {
+    return sendJson(res, 200, {
+      ga4MeasurementId: process.env.GA4_MEASUREMENT_ID || ''
+    });
+  }
+
+  // 0b. SEO Management API (Admin-protected)
+  if (req.method === 'GET' && pathname === '/api/seo') {
+    if (!isAdminAuthorized(req)) return sendJson(res, 401, { error: 'Unauthorized' });
+    const cfgPath = path.join(BASE_DIR, 'seo-config.json');
+    const baseCfg = fs.existsSync(cfgPath) ? JSON.parse(fs.readFileSync(cfgPath, 'utf8')) : { pages: [] };
+    const overrides = await db.getSeoOverrides();
+    const overrideMap = new Map(overrides.map(o => [o.page, o]));
+    const merged = (baseCfg.pages || []).map(p => {
+      const ov = overrideMap.get(p.page);
+      return ov ? { ...p, ...ov, hasOverride: true } : { ...p, hasOverride: false };
+    });
+    return sendJson(res, 200, { siteUrl: baseCfg.siteUrl || 'https://www.vernadevelopers.com', pages: merged });
+  }
+
+  if (req.method === 'PUT' && pathname === '/api/seo') {
+    if (!isAdminAuthorized(req)) return sendJson(res, 401, { error: 'Unauthorized' });
+    readJson(req, async (err, data) => {
+      if (err || !data || !data.page) return sendJson(res, 400, { error: 'Invalid SEO payload' });
+      const saved = await db.saveSeoOverride(data.page, data);
+      return sendJson(res, 200, { ok: true, seo: saved });
+    });
+    return;
+  }
+
   // 1. Admin Login Endpoint (Password-Only)
   if (req.method === 'POST' && pathname === '/api/admin/login') {
     readJson(req, (err, data) => {
@@ -89,8 +161,13 @@ async function requestHandler(req, res) {
 
   // 2. Public Enquiry Submission Endpoint
   if (req.method === 'POST' && pathname === '/api/enquiry') {
+    const clientIp = (req.headers['x-forwarded-for'] || req.socket.remoteAddress || '').split(',')[0].trim();
+    if (isRateLimited(clientIp)) {
+      return sendJson(res, 429, { error: 'Too many requests. Please wait a few minutes or call us directly.' });
+    }
     readJson(req, async (err, data) => {
       if (err) return sendJson(res, 400, { error: 'Invalid JSON payload' });
+      if (data && data.website) return sendJson(res, 200, { ok: true, message: 'Enquiry received.' });
       data.id = 'lead-' + Date.now();
       data.receivedAt = new Date().toISOString();
       data.status = data.status || 'New';
@@ -219,16 +296,29 @@ async function requestHandler(req, res) {
 
   if (pathname === '/') {
     pathname = '/index.html';
+  } else if (pathname === '/index.html') {
+    res.writeHead(301, { 'Location': '/', ...getSecurityHeaders(pathname) });
+    res.end();
+    return;
   }
 
-  // Handle /admin alias
-  if (pathname === '/admin') {
-    pathname = '/admin.html';
+  // Clean URL aliases matching vercel.json
+  const cleanAliases = {
+    '/admin': '/admin.html',
+    '/about': '/about.html',
+    '/services': '/services.html',
+    '/departments': '/departments.html',
+    '/team': '/team.html',
+    '/contact': '/contact.html',
+    '/clients': '/clients.html'
+  };
+  if (cleanAliases[pathname]) {
+    pathname = cleanAliases[pathname];
   }
 
-  // Handle redirect from old properties page
+  // Permanent 301 redirect from old properties page
   if (pathname === '/properties' || pathname === '/properties.html') {
-    res.writeHead(302, { 'Location': '/services.html' });
+    res.writeHead(301, { 'Location': '/services.html', ...getSecurityHeaders(pathname) });
     res.end();
     return;
   }
@@ -241,10 +331,10 @@ async function requestHandler(req, res) {
     if (err || !stats.isFile()) {
       const notFoundPath = path.join(BASE_DIR, '404.html');
       if (fs.existsSync(notFoundPath)) {
-        res.writeHead(404, { 'Content-Type': 'text/html; charset=utf-8' });
+        res.writeHead(404, { 'Content-Type': 'text/html; charset=utf-8', 'X-Robots-Tag': 'noindex, nofollow', ...getSecurityHeaders(pathname) });
         fs.createReadStream(notFoundPath).pipe(res);
       } else {
-        res.writeHead(404, { 'Content-Type': 'text/plain; charset=utf-8' });
+        res.writeHead(404, { 'Content-Type': 'text/plain; charset=utf-8', ...getSecurityHeaders(pathname) });
         res.end('404 Not Found');
       }
       return;
@@ -255,10 +345,18 @@ async function requestHandler(req, res) {
 
     res.writeHead(200, {
       'Content-Type': contentType,
-      'Cache-Control': ext === '.html' ? 'no-cache' : 'public, max-age=86400'
+      'Cache-Control': ext === '.html' ? 'no-cache' : 'public, max-age=86400',
+      ...getSecurityHeaders(pathname)
     });
 
-    fs.createReadStream(filePath).pipe(res);
+    const stream = fs.createReadStream(filePath);
+    stream.on('error', () => {
+      if (!res.headersSent) {
+        res.writeHead(500, { 'Content-Type': 'text/plain; charset=utf-8' });
+      }
+      res.end('500 Internal Server Error');
+    });
+    stream.pipe(res);
   });
 }
 

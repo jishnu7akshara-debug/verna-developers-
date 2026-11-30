@@ -1,0 +1,13 @@
+User-agent: *
+Allow: /
+
+# Private, admin, API, and internal test/scratch paths
+Disallow: /admin
+Disallow: /admin.html
+Disallow: /api/
+Disallow: /scratch/
+Disallow: /tests/
+Disallow: /properties
+Disallow: /properties.html
+
+Sitemap: https://www.vernadevelopers.com/sitemap.xml

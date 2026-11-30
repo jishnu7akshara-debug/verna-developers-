@@ -670,4 +670,69 @@
       });
     }, 1200);
   }
+
+  /* ---------- Google Analytics 4 (Env-Var Driven, Privacy-Respecting) ---------- */
+  (function initGA4() {
+    if (window.__vernaGaInitialized) return;
+    if (navigator.doNotTrack === '1' || window.doNotTrack === '1') return;
+    try {
+      if (localStorage.getItem('verna_analytics_optout') === '1') return;
+    } catch (e) {}
+
+    function trackEvent(name, params) {
+      if (typeof window.gtag === 'function') {
+        window.gtag('event', name, params || {});
+      }
+    }
+
+    function bindEventTracking() {
+      document.addEventListener('click', function (e) {
+        var telLink = e.target.closest('a[href^="tel:"]');
+        if (telLink) {
+          trackEvent('phone_click', { phone_number: telLink.getAttribute('href').replace('tel:', ''), page_path: location.pathname });
+          return;
+        }
+        var mailLink = e.target.closest('a[href^="mailto:"]');
+        if (mailLink) {
+          trackEvent('email_click', { page_path: location.pathname });
+          return;
+        }
+        var waLink = e.target.closest('a[href*="wa.me"], [data-whatsapp-submit]');
+        if (waLink) {
+          trackEvent('whatsapp_click', { label: (waLink.textContent || '').trim().slice(0, 60), page_path: location.pathname });
+          return;
+        }
+        var cta = e.target.closest('.btn, .service-explore-link, .govt-auth-link');
+        if (cta) {
+          trackEvent('cta_click', { label: (cta.textContent || '').trim().slice(0, 60), href: cta.getAttribute('href') || '', page_path: location.pathname });
+        }
+      });
+
+      document.addEventListener('submit', function (e) {
+        var form = e.target.closest('[data-enquiry]');
+        if (form) {
+          trackEvent('generate_lead', { form_location: location.pathname });
+        }
+      });
+    }
+
+    fetch('/api/config', { cache: 'no-store' })
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (cfg) {
+        var id = cfg && cfg.ga4MeasurementId ? String(cfg.ga4MeasurementId).trim() : '';
+        if (!id || !/^G-[A-Z0-9]+$/i.test(id) || window.__vernaGaInitialized) return;
+        window.__vernaGaInitialized = true;
+        window.dataLayer = window.dataLayer || [];
+        window.gtag = function () { window.dataLayer.push(arguments); };
+        window.gtag('js', new Date());
+        window.gtag('config', id, { anonymize_ip: true, send_page_view: true });
+
+        var s = document.createElement('script');
+        s.async = true;
+        s.src = 'https://www.googletagmanager.com/gtag/js?id=' + encodeURIComponent(id);
+        document.head.appendChild(s);
+        bindEventTracking();
+      })
+      .catch(function () {});
+  })();
 })();

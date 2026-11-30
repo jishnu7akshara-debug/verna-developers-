@@ -87,6 +87,23 @@ async function initDb() {
       );
     `);
 
+    // 5. Create seo_overrides table for Admin SEO Manager
+    await client.query(`
+      CREATE TABLE IF NOT EXISTS seo_overrides (
+        page VARCHAR(128) PRIMARY KEY,
+        title VARCHAR(255),
+        description TEXT,
+        focus_keyword VARCHAR(255),
+        canonical VARCHAR(512),
+        robots VARCHAR(64) DEFAULT 'index, follow',
+        og_title VARCHAR(255),
+        og_description TEXT,
+        og_image VARCHAR(512),
+        include_in_sitemap BOOLEAN DEFAULT TRUE,
+        updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+      );
+    `);
+
     const { rows: sRows } = await client.query("SELECT val FROM app_settings WHERE key = 'seeded'");
     const alreadySeeded = sRows.length > 0 && sRows[0].val === 'true';
 
@@ -321,6 +338,65 @@ async function deleteClient(id) {
   return true;
 }
 
+// ==================== SEO OVERRIDES METHODS ====================
+
+async function getSeoOverrides() {
+  try {
+    const { rows } = await pool.query('SELECT * FROM seo_overrides ORDER BY page ASC');
+    return rows.map(r => ({
+      page: r.page,
+      title: r.title || '',
+      description: r.description || '',
+      focusKeyword: r.focus_keyword || '',
+      canonical: r.canonical || '',
+      robots: r.robots || 'index, follow',
+      ogTitle: r.og_title || '',
+      ogDescription: r.og_description || '',
+      ogImage: r.og_image || '',
+      includeInSitemap: r.include_in_sitemap !== false,
+      updatedAt: r.updated_at
+    }));
+  } catch (err) {
+    console.error('[PG ERROR getSeoOverrides]', err.message);
+    return [];
+  }
+}
+
+async function saveSeoOverride(page, data) {
+  try {
+    await pool.query(
+      `INSERT INTO seo_overrides (page, title, description, focus_keyword, canonical, robots, og_title, og_description, og_image, include_in_sitemap, updated_at)
+       VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, CURRENT_TIMESTAMP)
+       ON CONFLICT (page) DO UPDATE SET
+         title = EXCLUDED.title,
+         description = EXCLUDED.description,
+         focus_keyword = EXCLUDED.focus_keyword,
+         canonical = EXCLUDED.canonical,
+         robots = EXCLUDED.robots,
+         og_title = EXCLUDED.og_title,
+         og_description = EXCLUDED.og_description,
+         og_image = EXCLUDED.og_image,
+         include_in_sitemap = EXCLUDED.include_in_sitemap,
+         updated_at = CURRENT_TIMESTAMP`,
+      [
+        page,
+        data.title || '',
+        data.description || '',
+        data.focusKeyword || '',
+        data.canonical || '',
+        data.robots || 'index, follow',
+        data.ogTitle || '',
+        data.ogDescription || '',
+        data.ogImage || '',
+        data.includeInSitemap !== false
+      ]
+    );
+  } catch (err) {
+    console.error('[PG ERROR saveSeoOverride]', err.message);
+  }
+  return { page, ...data };
+}
+
 module.exports = {
   pool,
   initDb,
@@ -335,6 +411,8 @@ module.exports = {
   getClients,
   createClient,
   updateClient,
-  deleteClient
+  deleteClient,
+  getSeoOverrides,
+  saveSeoOverride
 };
 
