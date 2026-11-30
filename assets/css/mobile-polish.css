@@ -1,8 +1,23 @@
 /*
  * Verna Developers — Mobile Polish Layer (phones ≤ 767px, tablets 768–1023px)
  * Loaded after site.css. Overrides only layout & spacing; never brand/colors.
- * v2049
+ * v2052
  */
+
+/* ============================================================
+   HAMBURGER: always hidden on phones (bottom tab bar is nav)
+   Must come before media queries so it overrides site.css's
+   @media (max-width: 60rem) { .menu-toggle { display: inline-flex } }
+   ============================================================ */
+@media (max-width: 47.9375rem) {
+  .menu-toggle,
+  button.menu-toggle,
+  [data-menu-toggle] {
+    display: none !important;
+    visibility: hidden !important;
+    pointer-events: none !important;
+  }
+}
 
 /* ============================================================
    1. GLOBAL SAFETY NET
