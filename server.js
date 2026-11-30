@@ -323,6 +323,58 @@ async function requestHandler(req, res) {
     return;
   }
 
+  // Dynamic XML Sitemap (merges seo-config.json + DB SEO overrides; falls back to static sitemap.xml)
+  if (pathname === '/sitemap.xml') {
+    try {
+      const cfgPath = path.join(BASE_DIR, 'seo-config.json');
+      if (fs.existsSync(cfgPath)) {
+        const baseCfg = JSON.parse(fs.readFileSync(cfgPath, 'utf8'));
+        const siteUrl = (baseCfg.siteUrl || 'https://www.vernadevelopers.com').replace(/\/+$/, '');
+        let overrides = [];
+        try { overrides = await db.getSeoOverrides(); } catch (e) {}
+        const overrideMap = new Map((overrides || []).map(o => [o.page, o]));
+        const escXml = (s) => String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&apos;');
+        const today = new Date().toISOString().slice(0, 10);
+        const urls = (baseCfg.pages || []).map(p => {
+          const ov = overrideMap.get(p.page);
+          return ov ? { ...p, ...ov } : p;
+        }).filter(p => p.includeInSitemap !== false && !String(p.robots || '').toLowerCase().includes('noindex'));
+
+        const xmlLines = [
+          '<?xml version="1.0" encoding="UTF-8"?>',
+          '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"',
+          '        xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">'
+        ];
+        urls.forEach(p => {
+          const loc = p.canonical || (p.page === 'index.html' ? `${siteUrl}/` : `${siteUrl}/${p.page}`);
+          const img = p.ogImage || `${siteUrl}/assets/img/og.jpg`;
+          const priority = p.page === 'index.html' ? '1.0' : (['services.html', 'departments.html'].includes(p.page) ? '0.9' : '0.8');
+          const changefreq = p.page === 'index.html' ? 'weekly' : 'monthly';
+          xmlLines.push('  <url>');
+          xmlLines.push(`    <loc>${escXml(loc)}</loc>`);
+          xmlLines.push(`    <lastmod>${escXml(p.updatedAt ? String(p.updatedAt).slice(0, 10) : today)}</lastmod>`);
+          xmlLines.push(`    <changefreq>${changefreq}</changefreq>`);
+          xmlLines.push(`    <priority>${priority}</priority>`);
+          xmlLines.push('    <image:image>');
+          xmlLines.push(`      <image:loc>${escXml(img)}</image:loc>`);
+          xmlLines.push(`      <image:title>${escXml(p.title || 'Verna Developers')}</image:title>`);
+          xmlLines.push('    </image:image>');
+          xmlLines.push('  </url>');
+        });
+        xmlLines.push('</urlset>');
+        res.writeHead(200, {
+          'Content-Type': 'application/xml; charset=utf-8',
+          'Cache-Control': 'public, max-age=3600',
+          ...getSecurityHeaders(pathname)
+        });
+        res.end(xmlLines.join('\n'));
+        return;
+      }
+    } catch (sitemapErr) {
+      console.error('Dynamic sitemap fallback:', sitemapErr.message);
+    }
+  }
+
   // Prevent directory traversal
   const safePath = path.normalize(pathname).replace(/^(\.\.[\/\\])+/, '');
   let filePath = path.join(BASE_DIR, safePath);
