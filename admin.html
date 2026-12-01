@@ -1277,15 +1277,30 @@
         <div class="modal-body">
           <div class="admin-form-group">
             <label for="rp-current">Current Password *</label>
-            <input type="password" id="rp-current" class="admin-input" placeholder="Enter current password" required>
+            <div style="position: relative;">
+              <input type="password" id="rp-current" class="admin-input" placeholder="Enter current password" required style="padding-right: 2.75rem;">
+              <button type="button" class="toggle-rp-pass" data-target="rp-current" aria-label="Toggle password visibility" style="position: absolute; right: 0.75rem; top: 50%; transform: translateY(-50%); background: none; border: none; cursor: pointer; color: var(--admin-muted); padding: 0.25rem; display: inline-flex; align-items: center;">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+              </button>
+            </div>
           </div>
           <div class="admin-form-group">
             <label for="rp-new">New Password * <span style="font-weight: 400; color: var(--admin-muted);">(min 6 chars)</span></label>
-            <input type="password" id="rp-new" class="admin-input" placeholder="Enter new password" minlength="6" required>
+            <div style="position: relative;">
+              <input type="password" id="rp-new" class="admin-input" placeholder="Enter new password" minlength="6" required style="padding-right: 2.75rem;">
+              <button type="button" class="toggle-rp-pass" data-target="rp-new" aria-label="Toggle password visibility" style="position: absolute; right: 0.75rem; top: 50%; transform: translateY(-50%); background: none; border: none; cursor: pointer; color: var(--admin-muted); padding: 0.25rem; display: inline-flex; align-items: center;">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+              </button>
+            </div>
           </div>
           <div class="admin-form-group" style="margin-bottom: 0.5rem;">
             <label for="rp-confirm">Confirm New Password *</label>
-            <input type="password" id="rp-confirm" class="admin-input" placeholder="Re-enter new password" minlength="6" required>
+            <div style="position: relative;">
+              <input type="password" id="rp-confirm" class="admin-input" placeholder="Re-enter new password" minlength="6" required style="padding-right: 2.75rem;">
+              <button type="button" class="toggle-rp-pass" data-target="rp-confirm" aria-label="Toggle password visibility" style="position: absolute; right: 0.75rem; top: 50%; transform: translateY(-50%); background: none; border: none; cursor: pointer; color: var(--admin-muted); padding: 0.25rem; display: inline-flex; align-items: center;">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+              </button>
+            </div>
           </div>
           <p id="rp-status" style="font-size: 0.85rem; margin: 0.75rem 0 0; display: none;"></p>
         </div>
@@ -1347,11 +1362,31 @@
       var resetPassModal = document.getElementById('reset-pass-modal');
       var resetPassForm = document.getElementById('reset-pass-form');
       var rpStatus = document.getElementById('rp-status');
+      var eyeOpenSvg = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>';
+      var eyeOffSvg = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/></svg>';
       function closeResetPassModal() {
         if (resetPassModal) resetPassModal.style.display = 'none';
         if (resetPassForm) resetPassForm.reset();
         if (rpStatus) { rpStatus.style.display = 'none'; rpStatus.textContent = ''; }
+        document.querySelectorAll('.toggle-rp-pass').forEach(function (btn) {
+          var inp = document.getElementById(btn.getAttribute('data-target'));
+          if (inp) inp.type = 'password';
+          btn.innerHTML = eyeOpenSvg;
+        });
       }
+      document.querySelectorAll('.toggle-rp-pass').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          var inp = document.getElementById(btn.getAttribute('data-target'));
+          if (!inp) return;
+          if (inp.type === 'password') {
+            inp.type = 'text';
+            btn.innerHTML = eyeOffSvg;
+          } else {
+            inp.type = 'password';
+            btn.innerHTML = eyeOpenSvg;
+          }
+        });
+      });
       var openResetBtn = document.getElementById('open-reset-pass-btn');
       if (openResetBtn) {
         openResetBtn.addEventListener('click', function () {
