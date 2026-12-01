@@ -895,10 +895,6 @@
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
               <span>Overview</span>
             </button>
-            <button class="tab-btn" data-tab="seo">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
-              <span>SEO Manager</span>
-            </button>
           </nav>
         </div>
 
@@ -1061,87 +1057,6 @@
             <a href="index.html" target="_blank" class="admin-btn">Preview Live Homepage</a>
             <a href="departments.html" target="_blank" class="admin-btn admin-btn-outline">Preview 8 Authority Cards</a>
           </div>
-        </div>
-      </section>
-
-      <!-- TAB 4: SEO MANAGER -->
-      <section id="tab-seo" class="tab-pane" style="display: none;">
-        <div class="section-header-row">
-          <div>
-            <h1>SEO Metadata &amp; Sitemap Manager</h1>
-            <p>Inspect and manage per-page SEO titles, descriptions, canonicals, robots directives, Open Graph tags, and sitemap inclusion.</p>
-          </div>
-          <div style="display: flex; gap: 0.75rem; flex-wrap: wrap;">
-            <a href="/sitemap.xml" target="_blank" class="admin-btn admin-btn-outline">View sitemap.xml</a>
-            <a href="/robots.txt" target="_blank" class="admin-btn admin-btn-outline">View robots.txt</a>
-          </div>
-        </div>
-
-        <div style="display: grid; grid-template-columns: minmax(260px, 1fr) minmax(320px, 1.5fr); gap: 1.5rem; align-items: start;">
-          <div class="surface-card" style="padding: 1.35rem;">
-            <label for="seo-page-select" style="display:block; font-weight:700; font-size:0.85rem; margin-bottom:0.5rem; color:var(--admin-navy);">Select Page</label>
-            <select id="seo-page-select" class="admin-input" style="width:100%; margin-bottom:1rem;"></select>
-            <div id="seo-audit-summary" style="font-size:0.85rem; color:var(--admin-muted); line-height:1.55;"></div>
-          </div>
-
-          <form id="seo-form" class="surface-card">
-            <div id="seo-validation-box" style="display:none; padding:0.75rem 1rem; border-radius:6px; margin-bottom:1rem; font-size:0.85rem; background:#FEF3C7; color:#92400E;"></div>
-
-            <div style="background:#F8FAFC; border:1px solid var(--admin-border); border-radius:6px; padding:1rem; margin-bottom:1.25rem;">
-              <div style="font-size:0.72rem; text-transform:uppercase; color:var(--admin-muted); font-weight:700; margin-bottom:0.35rem;">Google Search Preview</div>
-              <div id="seo-preview-url" style="font-size:0.78rem; color:#15803D; margin-bottom:0.2rem; word-break:break-all;"></div>
-              <div id="seo-preview-title" style="font-size:1.05rem; color:#1A0DAB; font-weight:600; margin-bottom:0.25rem;"></div>
-              <div id="seo-preview-desc" style="font-size:0.85rem; color:#4D5156; line-height:1.45;"></div>
-            </div>
-
-            <div class="form-group">
-              <label for="seo-title">SEO Title <span id="seo-title-len" style="font-weight:400; color:var(--admin-muted);"></span></label>
-              <input type="text" id="seo-title" class="admin-input" maxlength="120" required>
-            </div>
-            <div class="form-group">
-              <label for="seo-desc">Meta Description <span id="seo-desc-len" style="font-weight:400; color:var(--admin-muted);"></span></label>
-              <textarea id="seo-desc" class="admin-input" rows="3" maxlength="240" required></textarea>
-            </div>
-            <div style="display:grid; grid-template-columns:1fr 1fr; gap:1rem;">
-              <div class="form-group">
-                <label for="seo-keyword">Focus Keyword</label>
-                <input type="text" id="seo-keyword" class="admin-input">
-              </div>
-              <div class="form-group">
-                <label for="seo-robots">Robots Directive</label>
-                <select id="seo-robots" class="admin-input">
-                  <option value="index, follow">index, follow</option>
-                  <option value="noindex, follow">noindex, follow</option>
-                  <option value="noindex, nofollow">noindex, nofollow</option>
-                </select>
-              </div>
-            </div>
-            <div class="form-group">
-              <label for="seo-canonical">Canonical URL</label>
-              <input type="url" id="seo-canonical" class="admin-input">
-            </div>
-            <div style="display:grid; grid-template-columns:1fr 1fr; gap:1rem;">
-              <div class="form-group">
-                <label for="seo-og-title">Open Graph Title</label>
-                <input type="text" id="seo-og-title" class="admin-input">
-              </div>
-              <div class="form-group">
-                <label for="seo-og-image">Open Graph Image URL</label>
-                <input type="text" id="seo-og-image" class="admin-input">
-              </div>
-            </div>
-            <div class="form-group">
-              <label for="seo-og-desc">Open Graph Description</label>
-              <textarea id="seo-og-desc" class="admin-input" rows="2"></textarea>
-            </div>
-            <label style="display:flex; align-items:center; gap:0.5rem; font-size:0.9rem; margin-bottom:1rem; cursor:pointer;">
-              <input type="checkbox" id="seo-sitemap"> Include in XML Sitemap
-            </label>
-            <div style="display:flex; align-items:center; gap:1rem;">
-              <button type="submit" class="admin-btn">Save SEO Settings</button>
-              <span id="seo-save-status" style="font-size:0.85rem; color:#15803D;"></span>
-            </div>
-          </form>
         </div>
       </section>
 
@@ -1460,8 +1375,7 @@
             testimonials: 'Client Testimonials',
             clients: 'Corporate Clients',
             enquiries: 'Lead Enquiries',
-            overview: 'Performance Overview',
-            seo: 'SEO Manager'
+            overview: 'Performance Overview'
           };
           var crumbEl = document.getElementById('topbar-section-name');
           if (crumbEl) crumbEl.textContent = labelMap[targetTab] || 'Console';
@@ -1473,7 +1387,6 @@
         loadTestimonials();
         loadClients();
         loadEnquiries();
-        loadSeoPages();
       }
 
       // ==================== TESTIMONIALS LOGIC ====================
@@ -2118,135 +2031,6 @@
         link.click();
         document.body.removeChild(link);
       });
-
-      // ==================== SEO MANAGER LOGIC ====================
-      var seoPages = [];
-      function loadSeoPages() {
-        fetch('/api/seo', {
-          headers: { 'Authorization': 'Bearer ' + (state.token || '') }
-        })
-          .then(function (r) { return r.ok ? r.json() : null; })
-          .then(function (data) {
-            if (!data || !data.pages) return;
-            seoPages = data.pages;
-            var sel = document.getElementById('seo-page-select');
-            if (!sel) return;
-            sel.innerHTML = '';
-            seoPages.forEach(function (p, idx) {
-              var opt = document.createElement('option');
-              opt.value = p.page;
-              opt.textContent = p.page + (p.hasOverride ? ' (customized)' : '');
-              if (idx === 0) opt.selected = true;
-              sel.appendChild(opt);
-            });
-            var indexableCount = seoPages.filter(function (p) { return p.includeInSitemap; }).length;
-            var summaryEl = document.getElementById('seo-audit-summary');
-            if (summaryEl) {
-              summaryEl.innerHTML = '<strong>' + seoPages.length + '</strong> total pages audited.<br><strong>' + indexableCount + '</strong> indexable pages in <code>sitemap.xml</code>.';
-            }
-            if (seoPages.length) populateSeoForm(seoPages[0].page);
-          })
-          .catch(function (err) {
-            console.error('Failed to load SEO pages:', err);
-          });
-      }
-
-      function validateSeoFields(pageName, title, desc) {
-        var warnings = [];
-        if (title.length < 25 || title.length > 65) warnings.push('Title length is ' + title.length + ' chars (recommended 30–65).');
-        if (desc.length < 70 || desc.length > 160) warnings.push('Description length is ' + desc.length + ' chars (recommended 80–160).');
-        var dupTitle = seoPages.find(function (p) { return p.page !== pageName && p.title === title; });
-        if (dupTitle) warnings.push('Duplicate title with ' + dupTitle.page);
-        var dupDesc = seoPages.find(function (p) { return p.page !== pageName && p.description === desc; });
-        if (dupDesc) warnings.push('Duplicate description with ' + dupDesc.page);
-        var box = document.getElementById('seo-validation-box');
-        if (box) {
-          if (warnings.length) {
-            box.style.display = 'block';
-            box.innerHTML = '<strong>SEO Validation:</strong><br>' + warnings.join('<br>');
-          } else {
-            box.style.display = 'none';
-          }
-        }
-      }
-
-      function updateSeoPreview() {
-        var pageName = document.getElementById('seo-page-select').value;
-        var title = document.getElementById('seo-title').value;
-        var desc = document.getElementById('seo-desc').value;
-        var canon = document.getElementById('seo-canonical').value;
-        document.getElementById('seo-title-len').textContent = '(' + title.length + '/65)';
-        document.getElementById('seo-desc-len').textContent = '(' + desc.length + '/160)';
-        document.getElementById('seo-preview-url').textContent = canon || ('https://www.vernadevelopers.com/' + pageName);
-        document.getElementById('seo-preview-title').textContent = title || '(No title)';
-        document.getElementById('seo-preview-desc').textContent = desc || '(No description)';
-        validateSeoFields(pageName, title, desc);
-      }
-
-      function populateSeoForm(pageName) {
-        var p = seoPages.find(function (x) { return x.page === pageName; });
-        if (!p) return;
-        document.getElementById('seo-title').value = p.title || '';
-        document.getElementById('seo-desc').value = p.description || '';
-        document.getElementById('seo-keyword').value = p.focusKeyword || '';
-        document.getElementById('seo-robots').value = p.robots || 'index, follow';
-        document.getElementById('seo-canonical').value = p.canonical || '';
-        document.getElementById('seo-og-title').value = p.ogTitle || p.title || '';
-        document.getElementById('seo-og-desc').value = p.ogDescription || p.description || '';
-        document.getElementById('seo-og-image').value = p.ogImage || '';
-        document.getElementById('seo-sitemap').checked = p.includeInSitemap !== false;
-        document.getElementById('seo-save-status').textContent = '';
-        updateSeoPreview();
-      }
-
-      var seoSelect = document.getElementById('seo-page-select');
-      if (seoSelect) {
-        seoSelect.addEventListener('change', function () { populateSeoForm(this.value); });
-      }
-      ['seo-title', 'seo-desc', 'seo-canonical'].forEach(function (id) {
-        var el = document.getElementById(id);
-        if (el) el.addEventListener('input', updateSeoPreview);
-      });
-
-      var seoForm = document.getElementById('seo-form');
-      if (seoForm) {
-        seoForm.addEventListener('submit', function (e) {
-          e.preventDefault();
-          var pageName = document.getElementById('seo-page-select').value;
-          var payload = {
-            page: pageName,
-            title: document.getElementById('seo-title').value.trim(),
-            description: document.getElementById('seo-desc').value.trim(),
-            focusKeyword: document.getElementById('seo-keyword').value.trim(),
-            robots: document.getElementById('seo-robots').value,
-            canonical: document.getElementById('seo-canonical').value.trim(),
-            ogTitle: document.getElementById('seo-og-title').value.trim(),
-            ogDescription: document.getElementById('seo-og-desc').value.trim(),
-            ogImage: document.getElementById('seo-og-image').value.trim(),
-            includeInSitemap: document.getElementById('seo-sitemap').checked
-          };
-          fetch('/api/seo', {
-            method: 'PUT',
-            headers: {
-              'Content-Type': 'application/json',
-              'Authorization': 'Bearer ' + (state.token || '')
-            },
-            body: JSON.stringify(payload)
-          })
-            .then(function (r) { return r.json(); })
-            .then(function (res) {
-              if (res && res.ok) {
-                document.getElementById('seo-save-status').textContent = 'Saved!';
-                loadSeoPages();
-              } else {
-                document.getElementById('seo-save-status').textContent = 'Error saving.';
-              }
-            })
-            .catch(function () {
-              document.getElementById('seo-save-status').textContent = 'Network error.';
-            });
-        });
-      }
 
     })();
   </script>
