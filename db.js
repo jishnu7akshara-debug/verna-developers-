@@ -397,6 +397,25 @@ async function saveSeoOverride(page, data) {
   return { page, ...data };
 }
 
+async function getAdminPasswordHash() {
+  try {
+    const res = await pool.query(`SELECT val FROM app_settings WHERE key = 'admin_password_hash'`);
+    return res.rows.length ? res.rows[0].val : null;
+  } catch (err) {
+    console.error('[PG ERROR getAdminPasswordHash]', err.message);
+    return null;
+  }
+}
+
+async function setAdminPasswordHash(hashVal) {
+  await pool.query(
+    `INSERT INTO app_settings (key, val) VALUES ('admin_password_hash', $1)
+     ON CONFLICT (key) DO UPDATE SET val = EXCLUDED.val`,
+    [hashVal]
+  );
+  return true;
+}
+
 module.exports = {
   pool,
   initDb,
@@ -413,6 +432,8 @@ module.exports = {
   updateClient,
   deleteClient,
   getSeoOverrides,
-  saveSeoOverride
+  saveSeoOverride,
+  getAdminPasswordHash,
+  setAdminPasswordHash
 };
 

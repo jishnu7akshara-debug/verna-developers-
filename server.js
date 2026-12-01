@@ -2,6 +2,7 @@ const http = require('http');
 const fs = require('fs');
 const path = require('path');
 const url = require('url');
+const crypto = require('crypto');
 const db = require('./db.js');
 
 const PORT = process.env.PORT || 3000;
@@ -141,12 +142,38 @@ async function requestHandler(req, res) {
     return;
   }
 
-  // 1. Admin Login Endpoint (Password-Only)
+function hashAdminPassword(password) {
+  const salt = crypto.randomBytes(16).toString('hex');
+  const derived = crypto.scryptSync(String(password), salt, 64).toString('hex');
+  return `${salt}:${derived}`;
+}
+
+function verifyAdminPasswordHash(password, stored) {
+  if (!stored || !stored.includes(':')) return false;
+  const [salt, keyHex] = stored.split(':');
+  const keyBuf = Buffer.from(keyHex, 'hex');
+  const derivedBuf = crypto.scryptSync(String(password), salt, 64);
+  if (keyBuf.length !== derivedBuf.length) return false;
+  return crypto.timingSafeEqual(keyBuf, derivedBuf);
+}
+
+async function isMasterPasswordValid(password) {
+  if (!password) return false;
+  const storedHash = await db.getAdminPasswordHash();
+  if (storedHash) {
+    return verifyAdminPasswordHash(password, storedHash);
+  }
+  const envPass = process.env.ADMIN_PASSWORD;
+  if (envPass) return password === envPass;
+  return password === 'verna2026' || password === 'admin' || password === 'admin123';
+}
+
+// 1. Admin Login Endpoint (Password-Only)
   if (req.method === 'POST' && pathname === '/api/admin/login') {
-    readJson(req, (err, data) => {
+    readJson(req, async (err, data) => {
       if (err) return sendJson(res, 400, { error: 'Invalid JSON payload' });
       const { password } = data || {};
-      const validPass = (password === 'verna2026' || password === 'admin' || password === 'admin123');
+      const validPass = await isMasterPasswordValid(password);
       if (validPass) {
         return sendJson(res, 200, {
           ok: true,
@@ -155,6 +182,33 @@ async function requestHandler(req, res) {
         });
       }
       return sendJson(res, 401, { error: 'Incorrect master password. Access denied.' });
+    });
+    return;
+  }
+
+  // 1b. Admin Reset Password Endpoint (Authenticated)
+  if (req.method === 'POST' && pathname === '/api/admin/reset-password') {
+    if (!isAdminAuthorized(req)) return sendJson(res, 401, { error: 'Unauthorized' });
+    readJson(req, async (err, data) => {
+      if (err) return sendJson(res, 400, { error: 'Invalid JSON payload' });
+      const { currentPassword, newPassword } = data || {};
+      if (!currentPassword || !newPassword) {
+        return sendJson(res, 400, { error: 'Current password and new password are required.' });
+      }
+      if (String(newPassword).length < 6) {
+        return sendJson(res, 400, { error: 'New password must be at least 6 characters.' });
+      }
+      const validCurrent = await isMasterPasswordValid(currentPassword);
+      if (!validCurrent) {
+        return sendJson(res, 401, { error: 'Current password is incorrect.' });
+      }
+      try {
+        const newHash = hashAdminPassword(newPassword);
+        await db.setAdminPasswordHash(newHash);
+        return sendJson(res, 200, { ok: true, message: 'Admin password updated successfully.' });
+      } catch (saveErr) {
+        return sendJson(res, 500, { error: 'Failed to save new password.' });
+      }
     });
     return;
   }

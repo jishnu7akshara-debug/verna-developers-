@@ -900,6 +900,10 @@
             <span class="user-dot"></span>
             <span>Signed in as <b>Administrator</b></span>
           </div>
+          <button id="open-reset-pass-btn" class="sidebar-btn" type="button" style="width: 100%; justify-content: center;">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+            <span>Reset Password</span>
+          </button>
           <div class="sidebar-actions">
             <a href="index.html" target="_blank" class="sidebar-btn">Public Site ↗</a>
             <button id="logout-btn" class="sidebar-btn" type="button">Log Out</button>
@@ -1257,6 +1261,42 @@
     </div>
   </div>
 
+  <!-- ==================== MODAL: RESET ADMIN PASSWORD ==================== -->
+  <div id="reset-pass-modal" class="modal-backdrop" style="display: none; z-index: 10050;">
+    <div class="modal-box" style="max-width: 460px;">
+      <div class="modal-head">
+        <div style="display: flex; align-items: center; gap: 0.65rem;">
+          <span style="width: 34px; height: 34px; border-radius: 9px; background: var(--admin-cream); color: var(--admin-navy); display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0;">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+          </span>
+          <h3>Reset Admin Password</h3>
+        </div>
+        <button type="button" class="admin-btn-outline" id="close-reset-pass-modal" style="border: none; font-size: 1.25rem; cursor: pointer; background: transparent; padding: 0.2rem 0.45rem;">&times;</button>
+      </div>
+      <form id="reset-pass-form">
+        <div class="modal-body">
+          <div class="admin-form-group">
+            <label for="rp-current">Current Password *</label>
+            <input type="password" id="rp-current" class="admin-input" placeholder="Enter current password" required>
+          </div>
+          <div class="admin-form-group">
+            <label for="rp-new">New Password * <span style="font-weight: 400; color: var(--admin-muted);">(min 6 chars)</span></label>
+            <input type="password" id="rp-new" class="admin-input" placeholder="Enter new password" minlength="6" required>
+          </div>
+          <div class="admin-form-group" style="margin-bottom: 0.5rem;">
+            <label for="rp-confirm">Confirm New Password *</label>
+            <input type="password" id="rp-confirm" class="admin-input" placeholder="Re-enter new password" minlength="6" required>
+          </div>
+          <p id="rp-status" style="font-size: 0.85rem; margin: 0.75rem 0 0; display: none;"></p>
+        </div>
+        <div class="modal-foot">
+          <button type="button" class="admin-btn admin-btn-outline" id="cancel-reset-pass-btn">Cancel</button>
+          <button type="submit" class="admin-btn" id="save-reset-pass-btn">Update Password</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
   <!-- ==================== JAVASCRIPT APP LOGIC ==================== -->
   <script>
     (function () {
@@ -1302,6 +1342,78 @@
         closeConfirmModal();
         if (typeof fn === 'function') fn();
       });
+
+      // Reset Admin Password Modal
+      var resetPassModal = document.getElementById('reset-pass-modal');
+      var resetPassForm = document.getElementById('reset-pass-form');
+      var rpStatus = document.getElementById('rp-status');
+      function closeResetPassModal() {
+        if (resetPassModal) resetPassModal.style.display = 'none';
+        if (resetPassForm) resetPassForm.reset();
+        if (rpStatus) { rpStatus.style.display = 'none'; rpStatus.textContent = ''; }
+      }
+      var openResetBtn = document.getElementById('open-reset-pass-btn');
+      if (openResetBtn) {
+        openResetBtn.addEventListener('click', function () {
+          closeResetPassModal();
+          resetPassModal.style.display = 'flex';
+          setTimeout(function () { document.getElementById('rp-current').focus(); }, 50);
+        });
+      }
+      document.getElementById('close-reset-pass-modal').addEventListener('click', closeResetPassModal);
+      document.getElementById('cancel-reset-pass-btn').addEventListener('click', closeResetPassModal);
+      resetPassModal.addEventListener('click', function (e) {
+        if (e.target === resetPassModal) closeResetPassModal();
+      });
+      if (resetPassForm) {
+        resetPassForm.addEventListener('submit', function (e) {
+          e.preventDefault();
+          var currentPassword = document.getElementById('rp-current').value;
+          var newPassword = document.getElementById('rp-new').value;
+          var confirmPassword = document.getElementById('rp-confirm').value;
+          rpStatus.style.display = 'block';
+          if (newPassword.length < 6) {
+            rpStatus.style.color = 'var(--admin-red)';
+            rpStatus.textContent = 'New password must be at least 6 characters.';
+            return;
+          }
+          if (newPassword !== confirmPassword) {
+            rpStatus.style.color = 'var(--admin-red)';
+            rpStatus.textContent = 'New password and confirmation do not match.';
+            return;
+          }
+          var saveBtn = document.getElementById('save-reset-pass-btn');
+          saveBtn.disabled = true;
+          saveBtn.textContent = 'Updating...';
+          fetch('/api/admin/reset-password', {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+              'Authorization': 'Bearer ' + (state.token || '')
+            },
+            body: JSON.stringify({ currentPassword: currentPassword, newPassword: newPassword })
+          })
+            .then(function (r) { return r.json().then(function (d) { return { ok: r.ok, data: d }; }); })
+            .then(function (res) {
+              saveBtn.disabled = false;
+              saveBtn.textContent = 'Update Password';
+              if (res.ok && res.data && res.data.ok) {
+                rpStatus.style.color = '#15803D';
+                rpStatus.textContent = 'Password updated successfully!';
+                setTimeout(closeResetPassModal, 1200);
+              } else {
+                rpStatus.style.color = 'var(--admin-red)';
+                rpStatus.textContent = (res.data && res.data.error) || 'Failed to update password.';
+              }
+            })
+            .catch(function () {
+              saveBtn.disabled = false;
+              saveBtn.textContent = 'Update Password';
+              rpStatus.style.color = 'var(--admin-red)';
+              rpStatus.textContent = 'Network error. Please try again.';
+            });
+        });
+      }
 
       // Toggle password visibility
       var togglePassBtn = document.getElementById('toggle-pass-btn');
