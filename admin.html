@@ -483,8 +483,67 @@
     }
     .clients-admin-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
-      gap: 1.15rem;
+      grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+      gap: 1.25rem;
+    }
+    .client-admin-card {
+      background: var(--admin-card);
+      border: 1px solid var(--admin-border);
+      border-radius: 12px;
+      padding: 1.25rem;
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+      overflow: hidden;
+      box-shadow: var(--shadow-sm);
+      transition: box-shadow 0.2s ease, transform 0.2s ease;
+    }
+    .client-admin-card:hover {
+      box-shadow: var(--shadow-md);
+      transform: translateY(-2px);
+    }
+    .client-logo-box {
+      width: 100%;
+      height: 112px;
+      background: #FFFFFF;
+      border: 1px solid var(--admin-border);
+      border-radius: 8px;
+      padding: 0.85rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 1rem;
+      overflow: hidden;
+    }
+    .client-logo-box img {
+      max-width: 100%;
+      max-height: 100%;
+      width: auto;
+      height: auto;
+      object-fit: contain;
+      display: block;
+    }
+    .client-admin-card h4 {
+      margin: 0 0 0.35rem;
+      font-size: 0.98rem;
+      font-weight: 700;
+      color: var(--admin-navy);
+      line-height: 1.3;
+      overflow-wrap: anywhere;
+    }
+    .client-sector {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      font-size: 0.8rem;
+      color: var(--admin-muted);
+      margin-bottom: 1rem;
+      line-height: 1.35;
+    }
+    .client-admin-card .card-actions-group {
+      padding-top: 0.85rem;
+      border-top: 1px solid var(--admin-border);
+      margin-top: auto;
     }
     .testi-admin-card {
       background: var(--admin-card);
@@ -1605,10 +1664,10 @@
             '  <img src="' + c.logo + '" alt="' + (c.name || 'Client') + '" onerror="this.src=\'assets/img/clients/paraag.webp\'">',
             '</div>',
             '<h4>' + (c.name || 'Corporate Partner') + '</h4>',
-            '<div class="client-sector">🏷 ' + (c.category || 'Commercial') + '</div>',
+            '<div class="client-sector"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;opacity:0.7;"><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/><line x1="7" y1="7" x2="7.01" y2="7"/></svg><span>' + (c.category || 'Commercial') + '</span></div>',
             '<div class="card-actions-group" style="margin-top: auto; display: flex; gap: 0.5rem; justify-content: flex-end;">',
-            '  <button class="admin-btn admin-btn-outline btn-icon edit-client" data-id="' + c.id + '" style="font-size: 0.8rem; padding: 0.35rem 0.65rem;">✏ Edit</button>',
-            '  <button class="admin-btn admin-btn-red btn-icon del-client" data-id="' + c.id + '" style="font-size: 0.8rem; padding: 0.35rem 0.65rem;">🗑 Delete</button>',
+            '  <button class="admin-btn admin-btn-outline btn-icon edit-client" data-id="' + c.id + '">Edit</button>',
+            '  <button class="admin-btn admin-btn-red btn-icon del-client" data-id="' + c.id + '">Delete</button>',
             '</div>'
           ].join('');
 
