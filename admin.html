@@ -1323,6 +1323,28 @@
     </div>
   </div>
 
+  <!-- ==================== MODAL: CONFIRMATION DIALOG ==================== -->
+  <div id="confirm-modal" class="modal-backdrop" style="display: none; z-index: 10050;">
+    <div class="modal-box" style="max-width: 440px;">
+      <div class="modal-head">
+        <div style="display: flex; align-items: center; gap: 0.65rem;">
+          <span style="width: 34px; height: 34px; border-radius: 9px; background: #FEE2E2; color: var(--admin-red); display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0;">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><line x1="10" y1="11" x2="10" y2="17"/><line x1="14" y1="11" x2="14" y2="17"/></svg>
+          </span>
+          <h3 id="confirm-modal-title">Confirm Deletion</h3>
+        </div>
+        <button type="button" class="admin-btn-outline" id="close-confirm-modal" style="border: none; font-size: 1.25rem; cursor: pointer; background: transparent; padding: 0.2rem 0.45rem;">&times;</button>
+      </div>
+      <div class="modal-body" style="padding: 1.35rem 1.5rem;">
+        <p id="confirm-modal-msg" style="margin: 0; color: var(--admin-text); font-size: 0.94rem; line-height: 1.55;"></p>
+      </div>
+      <div class="modal-foot">
+        <button type="button" class="admin-btn admin-btn-outline" id="confirm-cancel-btn">Cancel</button>
+        <button type="button" class="admin-btn admin-btn-red" id="confirm-ok-btn">Delete</button>
+      </div>
+    </div>
+  </div>
+
   <!-- ==================== JAVASCRIPT APP LOGIC ==================== -->
   <script>
     (function () {
@@ -1342,6 +1364,33 @@
         loadAllData();
       }
 
+      // Reusable Custom Confirmation Modal
+      var pendingConfirmFn = null;
+      var confirmModal = document.getElementById('confirm-modal');
+      function closeConfirmModal() {
+        if (confirmModal) confirmModal.style.display = 'none';
+        pendingConfirmFn = null;
+      }
+      function showConfirmModal(opts) {
+        document.getElementById('confirm-modal-title').textContent = opts.title || 'Confirm Deletion';
+        document.getElementById('confirm-modal-msg').textContent = opts.message || 'Are you sure you want to proceed?';
+        var okBtn = document.getElementById('confirm-ok-btn');
+        okBtn.textContent = opts.confirmLabel || 'Delete';
+        okBtn.disabled = false;
+        pendingConfirmFn = opts.onConfirm || null;
+        confirmModal.style.display = 'flex';
+      }
+      document.getElementById('close-confirm-modal').addEventListener('click', closeConfirmModal);
+      document.getElementById('confirm-cancel-btn').addEventListener('click', closeConfirmModal);
+      confirmModal.addEventListener('click', function (e) {
+        if (e.target === confirmModal) closeConfirmModal();
+      });
+      document.getElementById('confirm-ok-btn').addEventListener('click', function () {
+        var fn = pendingConfirmFn;
+        closeConfirmModal();
+        if (typeof fn === 'function') fn();
+      });
+
       // Toggle password visibility
       var togglePassBtn = document.getElementById('toggle-pass-btn');
       if (togglePassBtn) {
@@ -1349,10 +1398,10 @@
           var pInput = document.getElementById('l-pass');
           if (pInput.type === 'password') {
             pInput.type = 'text';
-            togglePassBtn.textContent = '🙈';
+            togglePassBtn.innerHTML = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/></svg>';
           } else {
             pInput.type = 'password';
-            togglePassBtn.textContent = '👁';
+            togglePassBtn.innerHTML = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>';
           }
         });
       }
@@ -1501,12 +1550,17 @@
         grid.querySelectorAll('.del-testi').forEach(function (btn) {
           btn.addEventListener('click', function () {
             var id = btn.getAttribute('data-id');
-            if (confirm('Are you sure you want to delete this testimonial?')) {
-              fetch('/api/testimonials/' + id, { method: 'DELETE' })
-                .then(function () {
-                  loadTestimonials();
-                });
-            }
+            var item = state.testimonials.find(function (t) { return t.id === id; });
+            var label = item ? item.name : 'this testimonial';
+            showConfirmModal({
+              title: 'Delete Testimonial',
+              message: 'Are you sure you want to delete "' + label + '"? It will be removed from the public website.',
+              confirmLabel: 'Delete Testimonial',
+              onConfirm: function () {
+                fetch('/api/testimonials/' + id, { method: 'DELETE' })
+                  .then(function () { loadTestimonials(); });
+              }
+            });
           });
         });
       }
@@ -1702,14 +1756,17 @@
             var cid = this.getAttribute('data-id');
             var client = state.clients.find(function (x) { return x.id === cid; });
             var cname = client ? client.name : 'this client';
-            if (!confirm('Are you sure you want to delete "' + cname + '"? It will be removed from the scrolling marquee.')) return;
-
-            fetch('/api/clients/' + cid, { method: 'DELETE' })
-              .then(function (r) { return r.json(); })
-              .then(function () {
-                loadClients();
-              })
-              .catch(function (err) { alert('Delete failed: ' + err.message); });
+            showConfirmModal({
+              title: 'Delete Corporate Client',
+              message: 'Are you sure you want to delete "' + cname + '"? It will be removed from the scrolling marquee and clients list.',
+              confirmLabel: 'Delete Client',
+              onConfirm: function () {
+                fetch('/api/clients/' + cid, { method: 'DELETE' })
+                  .then(function (r) { return r.json(); })
+                  .then(function () { loadClients(); })
+                  .catch(function (err) { alert('Delete failed: ' + err.message); });
+              }
+            });
           });
         });
       }
@@ -1955,12 +2012,17 @@
         tbody.querySelectorAll('.del-enq').forEach(function (btn) {
           btn.addEventListener('click', function () {
             var id = btn.getAttribute('data-id');
-            if (confirm('Are you sure you want to delete this enquiry?')) {
-              fetch('/api/enquiries/' + id, { method: 'DELETE' })
-                .then(function () {
-                  loadEnquiries();
-                });
-            }
+            var item = state.enquiries.find(function (e) { return e.id === id; });
+            var label = item ? item.name : 'this enquiry';
+            showConfirmModal({
+              title: 'Delete Lead Enquiry',
+              message: 'Are you sure you want to permanently delete the enquiry from "' + label + '"?',
+              confirmLabel: 'Delete Enquiry',
+              onConfirm: function () {
+                fetch('/api/enquiries/' + id, { method: 'DELETE' })
+                  .then(function () { loadEnquiries(); });
+              }
+            });
           });
         });
       }
