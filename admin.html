@@ -18,291 +18,506 @@
   <meta name="twitter:description" content="Authorized administrator portal for Verna Developers.">
   <meta name="twitter:image" content="https://www.vernadevelopers.com/assets/img/og.jpg">
   <link rel="icon" href="assets/img/favicon-32.png" sizes="32x32" type="image/png">
-  <link rel="stylesheet" href="assets/css/site.css?v=2043">
+  <link rel="preload" href="assets/fonts/inter-variable.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="assets/fonts/geist-variable.woff2" as="font" type="font/woff2" crossorigin>
   <style>
+    @font-face {
+      font-family: 'Inter';
+      src: url('assets/fonts/inter-variable.woff2') format('woff2');
+      font-weight: 100 900;
+      font-display: swap;
+    }
+    @font-face {
+      font-family: 'Geist';
+      src: url('assets/fonts/geist-variable.woff2') format('woff2');
+      font-weight: 100 900;
+      font-display: swap;
+    }
     :root {
       --admin-navy: #10224A;
-      --admin-dark: #0A1325;
+      --admin-navy-light: #19326A;
+      --admin-dark: #091328;
       --admin-gold: #C5A059;
-      --admin-red: #9B1B26;
-      --admin-bg: #F5F7FB;
+      --admin-red: #B22234;
+      --admin-cream: #F5F1E8;
+      --admin-bg: #F6F5F1;
       --admin-card: #FFFFFF;
-      --admin-border: #E2E8F0;
-      --admin-text: #1E293B;
-      --admin-muted: #64748B;
+      --admin-border: rgba(16, 34, 74, 0.10);
+      --admin-border-strong: rgba(16, 34, 74, 0.18);
+      --admin-text: #111827;
+      --admin-muted: #5B6475;
+      --admin-sidebar-w: 268px;
+      --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      --font-display: 'Geist', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      --shadow-sm: 0 1px 2px rgba(16, 34, 74, 0.04), 0 1px 3px rgba(16, 34, 74, 0.06);
+      --shadow-md: 0 10px 30px -12px rgba(16, 34, 74, 0.14);
+      --shadow-lg: 0 24px 60px -15px rgba(9, 19, 40, 0.35);
     }
+    *, *::before, *::after { box-sizing: border-box; }
     body {
       background: var(--admin-bg);
       color: var(--admin-text);
-      font-family: inherit;
+      font-family: var(--font-sans);
+      font-size: 15px;
+      line-height: 1.55;
       margin: 0;
       padding: 0;
       min-height: 100vh;
+      -webkit-font-smoothing: antialiased;
     }
-    /* Auth Modal Overlay */
+    h1, h2, h3, h4 {
+      font-family: var(--font-display);
+      letter-spacing: -0.02em;
+      color: var(--admin-navy);
+    }
+
+    /* ==================== LOGIN GATEWAY ==================== */
     .login-overlay {
       position: fixed;
       inset: 0;
-      background: rgba(10, 19, 37, 0.88);
-      backdrop-filter: blur(8px);
+      background:
+        radial-gradient(900px 500px at 15% 15%, rgba(197, 160, 89, 0.14), transparent 60%),
+        radial-gradient(800px 500px at 85% 85%, rgba(178, 34, 52, 0.14), transparent 60%),
+        linear-gradient(155deg, #091328 0%, #10224A 100%);
       display: flex;
       align-items: center;
       justify-content: center;
       z-index: 99999;
-      padding: 1rem;
+      padding: 1.25rem;
     }
     .login-box {
       background: #FFFFFF;
-      border-radius: 12px;
+      border-radius: 16px;
       padding: clamp(2rem, 5vw, 2.75rem);
       width: 100%;
-      max-width: 420px;
-      box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
-      border: 1px solid var(--admin-border);
+      max-width: 430px;
+      box-shadow: var(--shadow-lg);
+      border: 1px solid rgba(255, 255, 255, 0.15);
       text-align: center;
     }
+    .login-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--admin-navy);
+      background: var(--admin-cream);
+      border: 1px solid rgba(16, 34, 74, 0.12);
+      padding: 0.35rem 0.75rem;
+      border-radius: 999px;
+      margin-bottom: 1.25rem;
+    }
     .login-logo {
-      width: 170px;
+      width: 156px;
       height: auto;
-      margin-bottom: 1.5rem;
+      margin: 0 auto 1.25rem;
+      display: block;
     }
     .login-box h2 {
-      font-size: 1.4rem;
+      font-size: 1.45rem;
       color: var(--admin-navy);
-      margin: 0 0 0.5rem;
+      margin: 0 0 0.4rem;
+      font-weight: 700;
     }
     .login-box p.sub {
       color: var(--admin-muted);
       font-size: 0.88rem;
-      margin: 0 0 1.5rem;
+      margin: 0 0 1.75rem;
     }
-    .login-demo-pill {
-      background: #EFF6FF;
-      border: 1px solid #BFDBFE;
-      color: #1E40AF;
-      font-size: 0.78rem;
-      padding: 0.4rem 0.8rem;
-      border-radius: 6px;
-      margin-bottom: 1.5rem;
-      display: inline-block;
-    }
-    .admin-form-group {
+    .admin-form-group, .form-group {
       text-align: left;
-      margin-bottom: 1.25rem;
+      margin-bottom: 1.15rem;
     }
-    .admin-form-group label {
+    .admin-form-group label, .form-group label {
       display: block;
       font-size: 0.82rem;
       font-weight: 600;
-      color: var(--admin-text);
-      margin-bottom: 0.35rem;
+      color: var(--admin-navy);
+      margin-bottom: 0.4rem;
     }
     .admin-input, .admin-select, .admin-textarea {
       width: 100%;
-      box-sizing: border-box;
-      padding: 0.75rem 0.9rem;
-      border: 1px solid var(--admin-border);
-      border-radius: 6px;
-      font-family: inherit;
+      padding: 0.72rem 0.9rem;
+      border: 1px solid var(--admin-border-strong);
+      border-radius: 8px;
+      font-family: var(--font-sans);
       font-size: 0.92rem;
       background: #FFFFFF;
       color: var(--admin-text);
-      transition: border-color 0.2s ease;
+      transition: border-color 0.18s ease, box-shadow 0.18s ease;
     }
     .admin-input:focus, .admin-select:focus, .admin-textarea:focus {
       outline: none;
       border-color: var(--admin-navy);
-      box-shadow: 0 0 0 3px rgba(16, 34, 74, 0.1);
+      box-shadow: 0 0 0 3px rgba(16, 34, 74, 0.10);
     }
+
+    /* ==================== BUTTONS ==================== */
     .admin-btn {
       background: var(--admin-navy);
       color: #FFFFFF;
-      border: none;
-      border-radius: 6px;
-      padding: 0.8rem 1.4rem;
-      font-size: 0.92rem;
-      font-weight: 700;
+      border: 1px solid transparent;
+      border-radius: 8px;
+      padding: 0.68rem 1.2rem;
+      font-family: var(--font-sans);
+      font-size: 0.875rem;
+      font-weight: 600;
       cursor: pointer;
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      gap: 0.5rem;
-      transition: background 0.2s ease, transform 0.15s ease;
+      gap: 0.45rem;
+      transition: background 0.18s ease, transform 0.15s ease, box-shadow 0.18s ease;
       text-decoration: none;
+      white-space: nowrap;
     }
     .admin-btn:hover {
-      background: #18336E;
+      background: var(--admin-navy-light);
       transform: translateY(-1px);
+      box-shadow: 0 6px 16px -6px rgba(16, 34, 74, 0.35);
     }
     .admin-btn-red {
       background: var(--admin-red);
     }
     .admin-btn-red:hover {
-      background: #B91C1C;
+      background: #991B2B;
     }
     .admin-btn-outline {
-      background: transparent;
-      color: var(--admin-text);
-      border: 1px solid var(--admin-border);
+      background: #FFFFFF;
+      color: var(--admin-navy);
+      border: 1px solid var(--admin-border-strong);
     }
     .admin-btn-outline:hover {
-      background: #F1F5F9;
+      background: var(--admin-cream);
+      box-shadow: none;
+    }
+    .btn-icon {
+      padding: 0.42rem 0.8rem;
+      font-size: 0.8rem;
+      border-radius: 6px;
     }
 
-    /* Admin Navigation & Header */
-    .admin-topbar {
-      background: var(--admin-navy);
+    /* ==================== EXECUTIVE SHELL (SIDEBAR + MAIN) ==================== */
+    .admin-shell {
+      display: flex;
+      min-height: 100vh;
+    }
+    .admin-sidebar {
+      width: var(--admin-sidebar-w);
+      background: linear-gradient(180deg, #0B1630 0%, #10224A 100%);
       color: #FFFFFF;
-      padding: 0.85rem 1.75rem;
       display: flex;
-      align-items: center;
-      justify-content: space-between;
-      box-shadow: 0 2px 8px rgba(0,0,0,0.1);
-      position: sticky;
-      top: 0;
+      flex-direction: column;
+      position: fixed;
+      inset: 0 auto 0 0;
       z-index: 1000;
+      border-right: 1px solid rgba(255, 255, 255, 0.08);
     }
-    .topbar-brand {
+    .sidebar-brand {
+      padding: 1.35rem 1.35rem 1.15rem;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.10);
       display: flex;
       align-items: center;
-      gap: 1rem;
+      gap: 0.85rem;
     }
-    .topbar-brand img {
-      height: 38px;
+    .sidebar-brand img {
+      height: 34px;
       width: auto;
       filter: brightness(0) invert(1);
+      flex-shrink: 0;
     }
-    .topbar-brand span {
-      font-size: 1.1rem;
+    .sidebar-brand-text b {
+      display: block;
+      font-family: var(--font-display);
+      font-size: 0.95rem;
       font-weight: 700;
-      letter-spacing: 0.02em;
+      letter-spacing: -0.01em;
+      color: #FFFFFF;
     }
-    .topbar-actions {
-      display: flex;
-      align-items: center;
-      gap: 1rem;
+    .sidebar-brand-text span {
+      display: block;
+      font-size: 0.72rem;
+      color: rgba(255, 255, 255, 0.62);
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      margin-top: 0.1rem;
     }
-    .user-tag {
-      font-size: 0.8rem;
-      background: rgba(255, 255, 255, 0.15);
-      padding: 0.35rem 0.75rem;
-      border-radius: 4px;
-      display: flex;
-      align-items: center;
-      gap: 0.4rem;
+    .sidebar-nav-wrap {
+      flex: 1;
+      overflow-y: auto;
+      padding: 1.1rem 0.85rem;
     }
-
-    /* Tabs Header */
+    .sidebar-group-label {
+      font-size: 0.68rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.09em;
+      color: rgba(255, 255, 255, 0.45);
+      padding: 0.65rem 0.75rem 0.35rem;
+    }
     .admin-tabs-nav {
-      background: #FFFFFF;
-      border-bottom: 1px solid var(--admin-border);
-      padding: 0 1.75rem;
       display: flex;
-      gap: 2rem;
+      flex-direction: column;
+      gap: 0.25rem;
+      background: transparent;
+      border: 0;
+      padding: 0;
     }
     .tab-btn {
-      background: none;
+      width: 100%;
+      background: transparent;
       border: none;
-      padding: 1.1rem 0.2rem;
-      font-size: 0.95rem;
-      font-weight: 600;
-      color: var(--admin-muted);
+      border-radius: 9px;
+      padding: 0.68rem 0.85rem;
+      font-family: var(--font-sans);
+      font-size: 0.88rem;
+      font-weight: 500;
+      color: rgba(255, 255, 255, 0.76);
       cursor: pointer;
-      position: relative;
       display: flex;
       align-items: center;
-      gap: 0.5rem;
-      transition: color 0.2s ease;
+      gap: 0.7rem;
+      text-align: left;
+      transition: background 0.16s ease, color 0.16s ease;
+    }
+    .tab-btn svg {
+      width: 18px;
+      height: 18px;
+      flex-shrink: 0;
+      opacity: 0.82;
     }
     .tab-btn:hover {
-      color: var(--admin-navy);
+      background: rgba(255, 255, 255, 0.08);
+      color: #FFFFFF;
     }
     .tab-btn.active {
-      color: var(--admin-navy);
-      font-weight: 700;
+      background: rgba(255, 255, 255, 0.14);
+      color: #FFFFFF;
+      font-weight: 600;
+      box-shadow: inset 3px 0 0 var(--admin-gold);
     }
-    .tab-btn.active::after {
-      content: "";
-      position: absolute;
-      bottom: -1px;
-      left: 0;
-      right: 0;
-      height: 3px;
-      background: var(--admin-navy);
-      border-radius: 3px 3px 0 0;
+    .tab-btn.active svg {
+      opacity: 1;
+      color: var(--admin-gold);
     }
     .badge-count {
-      background: #E2E8F0;
-      color: #334155;
+      margin-left: auto;
+      background: rgba(255, 255, 255, 0.14);
+      color: rgba(255, 255, 255, 0.9);
       font-size: 0.72rem;
-      padding: 0.15rem 0.5rem;
+      padding: 0.14rem 0.52rem;
       border-radius: 999px;
       font-weight: 700;
     }
     .tab-btn.active .badge-count {
-      background: #EFF6FF;
-      color: #1D4ED8;
+      background: var(--admin-gold);
+      color: #091328;
+    }
+    .sidebar-footer {
+      padding: 1rem 0.95rem 1.15rem;
+      border-top: 1px solid rgba(255, 255, 255, 0.10);
+      display: flex;
+      flex-direction: column;
+      gap: 0.65rem;
+    }
+    .user-tag {
+      font-size: 0.8rem;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.10);
+      padding: 0.55rem 0.75rem;
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      gap: 0.55rem;
+      color: rgba(255, 255, 255, 0.9);
+    }
+    .user-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #22C55E;
+      box-shadow: 0 0 0 3px rgba(34, 197, 94, 0.22);
+      flex-shrink: 0;
+    }
+    .sidebar-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.5rem;
+    }
+    .sidebar-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.35rem;
+      padding: 0.5rem 0.6rem;
+      border-radius: 7px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      text-decoration: none;
+      cursor: pointer;
+      background: rgba(255, 255, 255, 0.08);
+      color: #FFFFFF;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      transition: background 0.16s ease;
+    }
+    .sidebar-btn:hover {
+      background: rgba(255, 255, 255, 0.16);
     }
 
-    /* Main Container */
+    /* Main Workspace Area */
+    .admin-main-wrap {
+      flex: 1;
+      margin-left: var(--admin-sidebar-w);
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+    .admin-topbar {
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--admin-border);
+      padding: 0.9rem 2rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      position: sticky;
+      top: 0;
+      z-index: 900;
+    }
+    .topbar-left {
+      display: flex;
+      align-items: center;
+      gap: 0.85rem;
+    }
+    .topbar-crumb {
+      font-size: 0.85rem;
+      color: var(--admin-muted);
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+    .topbar-crumb strong {
+      color: var(--admin-navy);
+      font-weight: 600;
+    }
+    .topbar-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      font-size: 0.76rem;
+      font-weight: 600;
+      color: #166534;
+      background: #DCFCE7;
+      padding: 0.3rem 0.7rem;
+      border-radius: 999px;
+    }
     .admin-container {
-      max-width: 1300px;
+      width: 100%;
+      max-width: 1240px;
       margin: 0 auto;
-      padding: 2rem 1.5rem 4rem;
+      padding: 2rem 2rem 4rem;
     }
     .section-header-row {
       display: flex;
-      align-items: center;
+      align-items: flex-end;
       justify-content: space-between;
       flex-wrap: wrap;
       gap: 1rem;
       margin-bottom: 1.75rem;
+      padding-bottom: 1.25rem;
+      border-bottom: 1px solid var(--admin-border);
     }
     .section-header-row h1 {
-      font-size: 1.6rem;
-      color: var(--admin-navy);
+      font-size: 1.55rem;
+      font-weight: 700;
       margin: 0;
+      color: var(--admin-navy);
     }
     .section-header-row p {
       color: var(--admin-muted);
       margin: 0.35rem 0 0;
-      font-size: 0.92rem;
+      font-size: 0.9rem;
     }
 
-    /* Testimonials Grid */
+    /* Empty State Card */
+    .admin-empty-state {
+      grid-column: 1 / -1;
+      background: #FFFFFF;
+      border: 1px dashed var(--admin-border-strong);
+      border-radius: 14px;
+      padding: 3.5rem 2rem;
+      text-align: center;
+      box-shadow: var(--shadow-sm);
+    }
+    .admin-empty-icon {
+      width: 52px;
+      height: 52px;
+      border-radius: 12px;
+      background: var(--admin-cream);
+      color: var(--admin-navy);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 1rem;
+    }
+    .admin-empty-state h3 {
+      margin: 0 0 0.4rem;
+      font-size: 1.1rem;
+    }
+    .admin-empty-state p {
+      margin: 0 auto 1.25rem;
+      max-width: 400px;
+      font-size: 0.88rem;
+      color: var(--admin-muted);
+    }
+
+    /* Testimonials & Clients Grids */
     .testimonials-admin-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
-      gap: 1.5rem;
+      grid-template-columns: repeat(auto-fill, minmax(330px, 1fr));
+      gap: 1.25rem;
+    }
+    .clients-admin-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+      gap: 1.15rem;
     }
     .testi-admin-card {
       background: var(--admin-card);
       border: 1px solid var(--admin-border);
-      border-radius: 8px;
-      padding: 1.5rem;
+      border-radius: 12px;
+      padding: 1.35rem;
       display: flex;
       flex-direction: column;
-      box-shadow: 0 1px 3px rgba(0,0,0,0.03);
-      position: relative;
+      box-shadow: var(--shadow-sm);
+      transition: box-shadow 0.2s ease, transform 0.2s ease;
+    }
+    .testi-admin-card:hover {
+      box-shadow: var(--shadow-md);
+      transform: translateY(-2px);
     }
     .testi-card-top {
       display: flex;
       align-items: center;
-      gap: 1rem;
-      margin-bottom: 1rem;
+      gap: 0.9rem;
+      margin-bottom: 0.9rem;
     }
     .testi-avatar {
-      width: 58px;
-      height: 58px;
+      width: 52px;
+      height: 52px;
       border-radius: 50%;
       object-fit: cover;
-      border: 2px solid var(--admin-border);
+      border: 2px solid var(--admin-cream);
       background: #F1F5F9;
     }
     .testi-author h4 {
-      margin: 0 0 0.2rem;
-      font-size: 1.05rem;
-      color: var(--admin-text);
+      margin: 0 0 0.15rem;
+      font-size: 1rem;
+      color: var(--admin-navy);
     }
     .testi-author span {
       font-size: 0.8rem;
@@ -310,17 +525,16 @@
       display: block;
     }
     .testi-stars {
-      color: #F59E0B;
-      font-size: 1rem;
+      color: #D97706;
+      font-size: 0.95rem;
       letter-spacing: 2px;
-      margin-bottom: 0.75rem;
+      margin-bottom: 0.65rem;
     }
     .testi-quote {
-      font-size: 0.9rem;
+      font-size: 0.88rem;
       color: #334155;
-      line-height: 1.55;
-      font-style: italic;
-      margin-bottom: 1.25rem;
+      line-height: 1.6;
+      margin-bottom: 1.15rem;
       flex: 1;
     }
     .testi-card-foot {
@@ -328,66 +542,43 @@
       align-items: center;
       justify-content: space-between;
       border-top: 1px solid var(--admin-border);
-      padding-top: 0.9rem;
+      padding-top: 0.85rem;
       margin-top: auto;
     }
     .status-pill {
-      font-size: 0.72rem;
+      font-size: 0.7rem;
       font-weight: 700;
-      padding: 0.25rem 0.6rem;
+      padding: 0.24rem 0.62rem;
       border-radius: 999px;
       text-transform: uppercase;
+      letter-spacing: 0.04em;
     }
-    .status-pill.active {
-      background: #DCFCE7;
-      color: #166534;
-    }
-    .status-pill.new {
-      background: #DBEAFE;
-      color: #1E40AF;
-    }
-    .status-pill.progress {
-      background: #F3E8FF;
-      color: #6B21A8;
-    }
-    .status-pill.contacted {
-      background: #FEF3C7;
-      color: #92400E;
-    }
-    .status-pill.closed {
-      background: #E2E8F0;
-      color: #475569;
-    }
-    .card-actions-group {
-      display: flex;
-      gap: 0.5rem;
-    }
-    .btn-icon {
-      padding: 0.4rem 0.75rem;
-      font-size: 0.82rem;
-    }
+    .status-pill.active { background: #DCFCE7; color: #166534; }
+    .status-pill.new { background: #DBEAFE; color: #1E40AF; }
+    .status-pill.progress { background: #F3E8FF; color: #6B21A8; }
+    .status-pill.contacted { background: #FEF3C7; color: #92400E; }
+    .status-pill.closed { background: #E2E8F0; color: #475569; }
+    .card-actions-group { display: flex; gap: 0.45rem; }
 
-    /* Enquiries Data Table */
+    /* Enquiries Table Card */
     .table-card {
       background: #FFFFFF;
       border: 1px solid var(--admin-border);
-      border-radius: 8px;
+      border-radius: 12px;
       overflow: hidden;
-      box-shadow: 0 1px 3px rgba(0,0,0,0.03);
+      box-shadow: var(--shadow-sm);
     }
     .table-toolbar {
-      padding: 1.25rem 1.5rem;
+      padding: 1.1rem 1.35rem;
       border-bottom: 1px solid var(--admin-border);
       display: flex;
       align-items: center;
       justify-content: space-between;
       flex-wrap: wrap;
       gap: 1rem;
-      background: #FAFAFA;
+      background: #FAF9F6;
     }
-    .search-input {
-      max-width: 320px;
-    }
+    .search-input { max-width: 320px; }
     .admin-table {
       width: 100%;
       border-collapse: collapse;
@@ -396,57 +587,91 @@
     .admin-table th {
       background: #F8FAFC;
       padding: 0.85rem 1.25rem;
-      font-size: 0.78rem;
+      font-size: 0.74rem;
       font-weight: 700;
       color: var(--admin-muted);
       text-transform: uppercase;
-      letter-spacing: 0.05em;
+      letter-spacing: 0.06em;
       border-bottom: 1px solid var(--admin-border);
     }
     .admin-table td {
-      padding: 1.1rem 1.25rem;
+      padding: 1rem 1.25rem;
       border-bottom: 1px solid var(--admin-border);
       font-size: 0.88rem;
       vertical-align: top;
     }
-    .admin-table tr:hover td {
-      background: #F8FAFC;
-    }
+    .admin-table tr:hover td { background: #FAF9F6; }
     .lead-name-col b {
       display: block;
-      color: var(--admin-text);
-      font-size: 0.95rem;
+      color: var(--admin-navy);
+      font-size: 0.94rem;
     }
     .lead-contact-links {
       display: flex;
       gap: 0.75rem;
       margin-top: 0.35rem;
-      font-size: 0.82rem;
+      font-size: 0.8rem;
     }
     .lead-contact-links a {
       color: var(--admin-navy);
       text-decoration: none;
       font-weight: 600;
     }
-    .lead-contact-links a:hover {
-      text-decoration: underline;
-    }
+    .lead-contact-links a:hover { text-decoration: underline; }
     .notes-box {
       background: #FFFBEB;
-      border-left: 3px solid #F59E0B;
-      padding: 0.4rem 0.6rem;
+      border-left: 3px solid var(--admin-gold);
+      padding: 0.4rem 0.65rem;
       font-size: 0.8rem;
       color: #78350F;
       margin-top: 0.4rem;
-      border-radius: 0 4px 4px 0;
+      border-radius: 0 6px 6px 0;
+    }
+
+    /* Overview KPI Cards */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 1.25rem;
+      margin-bottom: 1.75rem;
+    }
+    .kpi-card {
+      background: #FFFFFF;
+      border: 1px solid var(--admin-border);
+      border-radius: 12px;
+      padding: 1.35rem 1.4rem;
+      box-shadow: var(--shadow-sm);
+    }
+    .kpi-label {
+      font-size: 0.74rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--admin-muted);
+      display: block;
+    }
+    .kpi-value {
+      font-family: var(--font-display);
+      font-size: 2.1rem;
+      font-weight: 700;
+      margin: 0.35rem 0 0;
+      line-height: 1.1;
+      color: var(--admin-navy);
+    }
+    .surface-card {
+      background: #FFFFFF;
+      border: 1px solid var(--admin-border);
+      border-radius: 12px;
+      padding: 1.65rem;
+      box-shadow: var(--shadow-sm);
     }
 
     /* Modal Styling */
     .modal-backdrop {
       position: fixed;
       inset: 0;
-      background: rgba(15, 23, 42, 0.7);
-      backdrop-filter: blur(4px);
+      background: rgba(9, 19, 40, 0.72);
+      backdrop-filter: blur(5px);
       z-index: 10001;
       display: flex;
       align-items: center;
@@ -455,15 +680,16 @@
     }
     .modal-box {
       background: #FFFFFF;
-      border-radius: 10px;
+      border-radius: 14px;
       width: 100%;
       max-width: 580px;
       max-height: 90vh;
       overflow-y: auto;
-      box-shadow: 0 20px 40px rgba(0,0,0,0.25);
+      box-shadow: var(--shadow-lg);
+      border: 1px solid var(--admin-border);
     }
     .modal-head {
-      padding: 1.25rem 1.5rem;
+      padding: 1.2rem 1.5rem;
       border-bottom: 1px solid var(--admin-border);
       display: flex;
       align-items: center;
@@ -471,12 +697,10 @@
     }
     .modal-head h3 {
       margin: 0;
-      font-size: 1.2rem;
+      font-size: 1.15rem;
       color: var(--admin-navy);
     }
-    .modal-body {
-      padding: 1.5rem;
-    }
+    .modal-body { padding: 1.5rem; }
     .modal-foot {
       padding: 1rem 1.5rem;
       border-top: 1px solid var(--admin-border);
@@ -484,7 +708,7 @@
       align-items: center;
       justify-content: flex-end;
       gap: 0.75rem;
-      background: #F8FAFC;
+      background: #FAF9F6;
     }
     .image-preview-box {
       display: flex;
@@ -493,11 +717,54 @@
       margin-top: 0.5rem;
     }
     .image-preview-box img {
-      width: 60px;
-      height: 60px;
+      width: 56px;
+      height: 56px;
       border-radius: 50%;
       object-fit: cover;
       border: 1px solid var(--admin-border);
+    }
+
+    /* Responsive Tablet & Mobile */
+    @media (max-width: 1023px) {
+      .admin-shell { flex-direction: column; }
+      .admin-sidebar {
+        position: static;
+        width: 100%;
+        border-right: 0;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+      }
+      .sidebar-nav-wrap { padding: 0.5rem 1rem 0.85rem; }
+      .sidebar-group-label { display: none; }
+      .admin-tabs-nav {
+        flex-direction: row;
+        overflow-x: auto;
+        gap: 0.4rem;
+        padding-bottom: 0.25rem;
+      }
+      .tab-btn {
+        width: auto;
+        white-space: nowrap;
+        padding: 0.55rem 0.85rem;
+      }
+      .tab-btn.active { box-shadow: none; background: rgba(255, 255, 255, 0.18); }
+      .sidebar-footer {
+        flex-direction: row;
+        align-items: center;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        padding: 0.75rem 1rem;
+      }
+      .admin-main-wrap { margin-left: 0; }
+      .admin-topbar { padding: 0.8rem 1rem; }
+      .admin-container { padding: 1.25rem 1rem 3rem; }
+    }
+    @media (max-width: 640px) {
+      #tab-seo > div[style*="grid-template-columns"] {
+        grid-template-columns: 1fr !important;
+      }
+      #seo-form div[style*="grid-template-columns:1fr 1fr"] {
+        grid-template-columns: 1fr !important;
+      }
     }
   </style>
 </head>
@@ -506,69 +773,105 @@
   <!-- ==================== LOGIN GATEWAY ==================== -->
   <div id="login-modal" class="login-overlay">
     <div class="login-box">
+      <div class="login-badge">Authorized Access Only</div>
       <img src="assets/img/verna-logo-dark.png" alt="Verna Developers" class="login-logo">
-      <h2>Admin Control Center</h2>
-      <p class="sub">Manage client testimonials, edit enquiry requests & portal content.</p>
-      
+      <h2>Executive Control Center</h2>
+      <p class="sub">Sign in to manage client endorsements, corporate logos, enquiries, and SEO metadata.</p>
+
       <form id="admin-login-form">
         <div class="admin-form-group">
-          <label for="l-pass" style="display: flex; justify-content: space-between; font-weight: 600; color: var(--admin-navy);">
+          <label for="l-pass" style="display: flex; justify-content: space-between; align-items: center;">
             <span>Master Password</span>
-            <span style="font-size: 0.78rem; font-weight: 400; color: var(--admin-muted);">Default: verna2026</span>
+            <span style="font-size: 0.75rem; font-weight: 500; color: var(--admin-muted);">Default: verna2026</span>
           </label>
           <div style="position: relative;">
             <input type="password" id="l-pass" class="admin-input" placeholder="Enter master password..." required autofocus style="padding-right: 2.75rem;">
-            <button type="button" id="toggle-pass-btn" style="position: absolute; right: 0.75rem; top: 50%; transform: translateY(-50%); background: none; border: none; cursor: pointer; color: #64748B; font-size: 1.1rem; padding: 0.2rem;" title="Toggle password visibility">👁</button>
+            <button type="button" id="toggle-pass-btn" aria-label="Toggle password visibility" style="position: absolute; right: 0.75rem; top: 50%; transform: translateY(-50%); background: none; border: none; cursor: pointer; color: var(--admin-muted); padding: 0.25rem; display: inline-flex; align-items: center;" title="Toggle password visibility">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+            </button>
           </div>
         </div>
-        <p id="login-error" style="color: #DC2626; font-size: 0.85rem; margin-bottom: 1rem; display: none;">Incorrect master password. Access denied.</p>
-        <button type="submit" class="admin-btn" style="width: 100%;">Unlock Admin Portal →</button>
+        <p id="login-error" style="color: var(--admin-red); font-size: 0.85rem; margin-bottom: 1rem; display: none;">Incorrect master password. Access denied.</p>
+        <button type="submit" class="admin-btn" style="width: 100%; padding: 0.82rem 1.25rem;">Unlock Admin Portal →</button>
       </form>
     </div>
   </div>
 
   <!-- ==================== ADMIN PORTAL APP ==================== -->
   <div id="admin-app" style="display: none;">
-    <!-- Topbar -->
-    <header class="admin-topbar">
-      <div class="topbar-brand">
-        <img src="assets/img/verna-logo-white.png" alt="Verna Developers">
-        <span>Administration Console</span>
-      </div>
-      <div class="topbar-actions">
-        <a href="index.html" target="_blank" class="admin-btn admin-btn-outline" style="color: #fff; border-color: rgba(255,255,255,0.3); font-size: 0.82rem; padding: 0.4rem 0.8rem;">
-          View Public Site ↗
-        </a>
-        <div class="user-tag">
-          <span>●</span> Logged in as <b>Administrator</b>
+    <div class="admin-shell">
+      <!-- Executive Sidebar -->
+      <aside class="admin-sidebar">
+        <div class="sidebar-brand">
+          <img src="assets/img/verna-logo-white.png" alt="Verna Developers">
+          <div class="sidebar-brand-text">
+            <b>Verna Developers</b>
+            <span>Executive Console</span>
+          </div>
         </div>
-        <button id="logout-btn" class="admin-btn admin-btn-outline" style="color: #fff; border-color: rgba(255,255,255,0.3); font-size: 0.82rem; padding: 0.4rem 0.8rem;">
-          Log Out
-        </button>
-      </div>
-    </header>
 
-    <!-- Navigation Tabs -->
-    <nav class="admin-tabs-nav">
-      <button class="tab-btn active" data-tab="testimonials">
-        💬 Client Testimonials <span class="badge-count" id="count-testi">0</span>
-      </button>
-      <button class="tab-btn" data-tab="clients">
-        🏢 Corporate Clients <span class="badge-count" id="count-clients">0</span>
-      </button>
-      <button class="tab-btn" data-tab="enquiries">
-        📬 Lead Enquiry Requests <span class="badge-count" id="count-enq">0</span>
-      </button>
-      <button class="tab-btn" data-tab="overview">
-        📊 Performance Overview
-      </button>
-      <button class="tab-btn" data-tab="seo">
-        🔍 SEO Manager
-      </button>
-    </nav>
+        <div class="sidebar-nav-wrap">
+          <div class="sidebar-group-label">Content &amp; Brand</div>
+          <nav class="admin-tabs-nav" aria-label="Admin sections">
+            <button class="tab-btn active" data-tab="testimonials">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+              <span>Testimonials</span>
+              <span class="badge-count" id="count-testi">0</span>
+            </button>
+            <button class="tab-btn" data-tab="clients">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+              <span>Corporate Clients</span>
+              <span class="badge-count" id="count-clients">0</span>
+            </button>
 
-    <!-- Content Sections -->
-    <main class="admin-container">
+            <div class="sidebar-group-label" style="margin-top: 0.5rem;">Client Pipeline</div>
+            <button class="tab-btn" data-tab="enquiries">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
+              <span>Lead Enquiries</span>
+              <span class="badge-count" id="count-enq">0</span>
+            </button>
+
+            <div class="sidebar-group-label" style="margin-top: 0.5rem;">Insights &amp; Growth</div>
+            <button class="tab-btn" data-tab="overview">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+              <span>Overview</span>
+            </button>
+            <button class="tab-btn" data-tab="seo">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+              <span>SEO Manager</span>
+            </button>
+          </nav>
+        </div>
+
+        <div class="sidebar-footer">
+          <div class="user-tag">
+            <span class="user-dot"></span>
+            <span>Signed in as <b>Administrator</b></span>
+          </div>
+          <div class="sidebar-actions">
+            <a href="index.html" target="_blank" class="sidebar-btn">Public Site ↗</a>
+            <button id="logout-btn" class="sidebar-btn" type="button">Log Out</button>
+          </div>
+        </div>
+      </aside>
+
+      <!-- Main Workspace -->
+      <div class="admin-main-wrap">
+        <header class="admin-topbar">
+          <div class="topbar-left">
+            <div class="topbar-crumb">
+              <span>Verna Console</span>
+              <span>/</span>
+              <strong id="topbar-section-name">Client Testimonials</strong>
+            </div>
+          </div>
+          <div class="topbar-pill">
+            <span class="user-dot" style="width:6px;height:6px;"></span>
+            <span>Live Database Synced</span>
+          </div>
+        </header>
+
+        <main class="admin-container">
       
       <!-- TAB 1: TESTIMONIALS MANAGER -->
       <section id="tab-testimonials" class="tab-pane">
@@ -671,33 +974,33 @@
           </div>
         </div>
 
-        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 1.5rem; margin-bottom: 2rem;">
-          <div style="background: #FFFFFF; border: 1px solid var(--admin-border); border-radius: 8px; padding: 1.5rem;">
-            <span style="font-size: 0.8rem; font-weight: 700; color: var(--admin-muted); text-transform: uppercase;">Total Leads Received</span>
-            <h2 id="stat-total-leads" style="font-size: 2.2rem; margin: 0.4rem 0 0; color: var(--admin-navy);">0</h2>
+        <div class="kpi-grid">
+          <div class="kpi-card">
+            <span class="kpi-label">Total Leads Received</span>
+            <h2 id="stat-total-leads" class="kpi-value">0</h2>
           </div>
-          <div style="background: #FFFFFF; border: 1px solid var(--admin-border); border-radius: 8px; padding: 1.5rem;">
-            <span style="font-size: 0.8rem; font-weight: 700; color: #1D4ED8; text-transform: uppercase;">New Unattended Leads</span>
-            <h2 id="stat-new-leads" style="font-size: 2.2rem; margin: 0.4rem 0 0; color: #1D4ED8;">0</h2>
+          <div class="kpi-card">
+            <span class="kpi-label" style="color: #1D4ED8;">New Unattended Leads</span>
+            <h2 id="stat-new-leads" class="kpi-value" style="color: #1D4ED8;">0</h2>
           </div>
-          <div style="background: #FFFFFF; border: 1px solid var(--admin-border); border-radius: 8px; padding: 1.5rem;">
-            <span style="font-size: 0.8rem; font-weight: 700; color: #15803D; text-transform: uppercase;">Active Endorsements</span>
-            <h2 id="stat-active-testi" style="font-size: 2.2rem; margin: 0.4rem 0 0; color: #15803D;">0</h2>
+          <div class="kpi-card">
+            <span class="kpi-label" style="color: #15803D;">Active Endorsements</span>
+            <h2 id="stat-active-testi" class="kpi-value" style="color: #15803D;">0</h2>
           </div>
-          <div style="background: #FFFFFF; border: 1px solid var(--admin-border); border-radius: 8px; padding: 1.5rem;">
-            <span style="font-size: 0.8rem; font-weight: 700; color: var(--admin-gold); text-transform: uppercase;">Statutory Authorities</span>
-            <h2 style="font-size: 2.2rem; margin: 0.4rem 0 0; color: #B45309;">8</h2>
+          <div class="kpi-card">
+            <span class="kpi-label" style="color: #B45309;">Statutory Authorities</span>
+            <h2 class="kpi-value" style="color: #B45309;">8</h2>
           </div>
         </div>
 
-        <div style="background: #FFFFFF; border: 1px solid var(--admin-border); border-radius: 8px; padding: 2rem;">
-          <h3 style="margin-top: 0; color: var(--admin-navy);">System Health & Realtime Storage</h3>
-          <p style="color: var(--admin-muted); font-size: 0.92rem; line-height: 1.6;">
-            All enquiries are persisted to <code>leads.json</code> with instant timestamp recording. Testimonials are managed live via <code>testimonials.json</code> and reflect on the public website dynamically.
+        <div class="surface-card">
+          <h3 style="margin-top: 0; color: var(--admin-navy);">System Health &amp; Realtime Storage</h3>
+          <p style="color: var(--admin-muted); font-size: 0.92rem; line-height: 1.65;">
+            All enquiries, testimonials, corporate clients, and SEO metadata overrides are persisted to PostgreSQL with instant fallback support and reflect on the public website dynamically.
           </p>
-          <div style="display: flex; gap: 1rem; margin-top: 1.25rem;">
-            <a href="index.html" class="admin-btn">Preview Live Homepage</a>
-            <a href="departments.html" class="admin-btn admin-btn-outline">Preview 8 Authority Cards</a>
+          <div style="display: flex; flex-wrap: wrap; gap: 0.85rem; margin-top: 1.25rem;">
+            <a href="index.html" target="_blank" class="admin-btn">Preview Live Homepage</a>
+            <a href="departments.html" target="_blank" class="admin-btn admin-btn-outline">Preview 8 Authority Cards</a>
           </div>
         </div>
       </section>
@@ -716,13 +1019,13 @@
         </div>
 
         <div style="display: grid; grid-template-columns: minmax(260px, 1fr) minmax(320px, 1.5fr); gap: 1.5rem; align-items: start;">
-          <div style="background: #FFFFFF; border: 1px solid var(--admin-border); border-radius: 8px; padding: 1.25rem;">
+          <div class="surface-card" style="padding: 1.35rem;">
             <label for="seo-page-select" style="display:block; font-weight:700; font-size:0.85rem; margin-bottom:0.5rem; color:var(--admin-navy);">Select Page</label>
             <select id="seo-page-select" class="admin-input" style="width:100%; margin-bottom:1rem;"></select>
-            <div id="seo-audit-summary" style="font-size:0.85rem; color:var(--admin-muted); line-height:1.5;"></div>
+            <div id="seo-audit-summary" style="font-size:0.85rem; color:var(--admin-muted); line-height:1.55;"></div>
           </div>
 
-          <form id="seo-form" style="background: #FFFFFF; border: 1px solid var(--admin-border); border-radius: 8px; padding: 1.5rem;">
+          <form id="seo-form" class="surface-card">
             <div id="seo-validation-box" style="display:none; padding:0.75rem 1rem; border-radius:6px; margin-bottom:1rem; font-size:0.85rem; background:#FEF3C7; color:#92400E;"></div>
 
             <div style="background:#F8FAFC; border:1px solid var(--admin-border); border-radius:6px; padding:1rem; margin-bottom:1.25rem;">
@@ -783,7 +1086,9 @@
         </div>
       </section>
 
-    </main>
+        </main>
+      </div>
+    </div>
   </div>
 
   <!-- ==================== MODAL: ADD / EDIT TESTIMONIAL ==================== -->
@@ -1043,6 +1348,15 @@
           });
           var targetEl = document.getElementById('tab-' + targetTab);
           if (targetEl) targetEl.style.display = 'block';
+          var labelMap = {
+            testimonials: 'Client Testimonials',
+            clients: 'Corporate Clients',
+            enquiries: 'Lead Enquiries',
+            overview: 'Performance Overview',
+            seo: 'SEO Manager'
+          };
+          var crumbEl = document.getElementById('topbar-section-name');
+          if (crumbEl) crumbEl.textContent = labelMap[targetTab] || 'Console';
         });
       });
 
@@ -1076,7 +1390,14 @@
         grid.innerHTML = '';
 
         if (!state.testimonials.length) {
-          grid.innerHTML = '<p style="color: var(--admin-muted); grid-column: 1/-1; text-align: center; padding: 2rem;">No testimonials found. Add your first client review!</p>';
+          grid.innerHTML = [
+            '<div class="admin-empty-state">',
+            '  <div class="admin-empty-icon"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></div>',
+            '  <h3>No testimonials published yet</h3>',
+            '  <p>Add client reviews and project endorsements to showcase Verna Developers’ track record on the public site.</p>',
+            '  <button type="button" class="admin-btn" onclick="document.getElementById(\'open-add-testi-btn\').click()">+ Add First Testimonial</button>',
+            '</div>'
+          ].join('');
           return;
         }
 
