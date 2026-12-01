@@ -263,22 +263,36 @@ async function requestHandler(req, res) {
     return sendJson(res, 200, { ok: true });
   }
 
-  // 6. Image Upload Endpoint (Base64 file uploader)
+  // 6. Image Upload Endpoint (Base64 file uploader with serverless fallback)
   if (req.method === 'POST' && pathname === '/api/upload') {
     readJson(req, (err, data) => {
       if (err) return sendJson(res, 400, { error: 'Invalid JSON' });
       const { filename, base64 } = data || {};
-      if (!base64) return sendJson(res, 400, { error: 'No image data provided' });
+      if (!base64 || typeof base64 !== 'string') {
+        return sendJson(res, 400, { error: 'No image data provided' });
+      }
 
       try {
-        const cleanBase64 = base64.replace(/^data:image\/\w+;base64,/, '');
-        const buf = Buffer.from(cleanBase64, 'base64');
-        const ext = (filename && path.extname(filename)) || '.png';
-        const safeName = 'client-' + Date.now() + '-' + Math.floor(Math.random() * 1000) + ext;
-        const uploadDir = path.join(BASE_DIR, 'assets', 'img', 'uploads');
-        if (!fs.existsSync(uploadDir)) fs.mkdirSync(uploadDir, { recursive: true });
-        fs.writeFileSync(path.join(uploadDir, safeName), buf);
-        return sendJson(res, 200, { ok: true, url: 'assets/img/uploads/' + safeName });
+        const match = base64.match(/^data:(image\/[a-zA-Z0-9+.-]+);base64,([\s\S]+)$/);
+        const mime = match ? match[1] : 'image/png';
+        const rawB64 = match ? match[2] : base64;
+        const dataUri = match ? base64 : `data:${mime};base64,${rawB64}`;
+
+        // On Vercel or read-only filesystems, return the data URI directly so DB persistence works
+        if (!process.env.VERCEL) {
+          try {
+            const buf = Buffer.from(rawB64, 'base64');
+            const ext = (filename && path.extname(filename)) || (mime === 'image/webp' ? '.webp' : mime === 'image/jpeg' ? '.jpg' : '.png');
+            const safeName = 'client-' + Date.now() + '-' + Math.floor(Math.random() * 1000) + ext;
+            const uploadDir = path.join(BASE_DIR, 'assets', 'img', 'uploads');
+            if (!fs.existsSync(uploadDir)) fs.mkdirSync(uploadDir, { recursive: true });
+            fs.writeFileSync(path.join(uploadDir, safeName), buf);
+            return sendJson(res, 200, { ok: true, url: 'assets/img/uploads/' + safeName });
+          } catch (fsErr) {
+            // Fall through to inline data URI on read-only FS
+          }
+        }
+        return sendJson(res, 200, { ok: true, url: dataUri, storage: 'inline' });
       } catch (uploadErr) {
         return sendJson(res, 500, { error: uploadErr.message });
       }

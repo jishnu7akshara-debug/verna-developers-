@@ -1744,6 +1744,34 @@
         });
       }
 
+      function optimizeUploadDataUrl(dataUrl, callback) {
+        if (!dataUrl || dataUrl.indexOf('data:image/svg') === 0) return callback(dataUrl);
+        var img = new Image();
+        img.onload = function () {
+          var maxDim = 600;
+          var w = img.naturalWidth || img.width;
+          var h = img.naturalHeight || img.height;
+          if (!w || !h) return callback(dataUrl);
+          if (w <= maxDim && h <= maxDim && dataUrl.length < 220000) return callback(dataUrl);
+          var scale = Math.min(1, maxDim / Math.max(w, h));
+          var cw = Math.round(w * scale);
+          var ch = Math.round(h * scale);
+          var canvas = document.createElement('canvas');
+          canvas.width = cw;
+          canvas.height = ch;
+          var ctx = canvas.getContext('2d');
+          ctx.drawImage(img, 0, 0, cw, ch);
+          try {
+            var out = canvas.toDataURL('image/webp', 0.86);
+            callback(out.indexOf('data:image/webp') === 0 ? out : canvas.toDataURL('image/png'));
+          } catch (err) {
+            callback(dataUrl);
+          }
+        };
+        img.onerror = function () { callback(dataUrl); };
+        img.src = dataUrl;
+      }
+
       // Client Logo File Upload handler
       var cUploadBtn = document.getElementById('c-upload-btn');
       var cFileInput = document.getElementById('c-file');
@@ -1758,25 +1786,28 @@
 
           var reader = new FileReader();
           reader.onload = function (e) {
-            fetch('/api/upload', {
-              method: 'POST',
-              headers: { 'Content-Type': 'application/json' },
-              body: JSON.stringify({ filename: file.name, base64: e.target.result })
-            })
-            .then(function (r) { return r.json(); })
-            .then(function (data) {
-              if (data.ok && data.url) {
-                document.getElementById('c-logo').value = data.url;
+            optimizeUploadDataUrl(e.target.result, function (optimizedDataUrl) {
+              fetch('/api/upload', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ filename: file.name, base64: optimizedDataUrl })
+              })
+              .then(function (r) { return r.json(); })
+              .then(function (data) {
+                var finalUrl = (data && data.ok && data.url) ? data.url : optimizedDataUrl;
+                document.getElementById('c-logo').value = finalUrl;
                 var prev = document.getElementById('c-preview');
-                prev.src = data.url;
+                prev.src = finalUrl;
                 prev.style.display = 'inline-block';
-                statusEl.textContent = '✓ Uploaded';
-              } else {
-                statusEl.textContent = 'Upload error';
-              }
-            })
-            .catch(function () {
-              statusEl.textContent = 'Upload failed';
+                statusEl.textContent = (data && data.ok) ? 'Uploaded' : 'Loaded locally';
+              })
+              .catch(function () {
+                document.getElementById('c-logo').value = optimizedDataUrl;
+                var prev = document.getElementById('c-preview');
+                prev.src = optimizedDataUrl;
+                prev.style.display = 'inline-block';
+                statusEl.textContent = 'Loaded locally';
+              });
             });
           };
           reader.readAsDataURL(file);
